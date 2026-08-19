@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 @theme inline {
@@ -12,15 +12,286 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
 }
+
+/* Custom Premium Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  transition: all 0.2s ease-in-out;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-panel-hover:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transform: translateY(-2px);
+}
+
+/* Smooth Touchscreen Scroll Container */
+.scroll-container {
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+/* Enable text selection on readable text inside Swiper slides */
+.swiper-slide h1,
+.swiper-slide h2,
+.swiper-slide h3,
+.swiper-slide h4,
+.swiper-slide p,
+.swiper-slide span,
+.swiper-slide li,
+.swiper-slide strong,
+.swiper-slide em {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+}
+
+/* Ensure buttons and interactive components remain non-selectable for standard native-like UX */
+.swiper-slide button,
+.swiper-slide button *,
+.swiper-slide a.bg-gradient-to-r,
+.swiper-slide a.bg-gradient-to-r * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+}
+
+/* Highly responsive scaling overrides for laptop viewports with shorter vertical height (e.g. 1366x768, 1440x900) */
+@media (min-width: 1024px) and (max-height: 850px) {
+  /* Reduce outer slide layouts top/bottom paddings and gaps */
+  .swiper-slide > div.scroll-container {
+    padding-top: 3rem !important; /* pt-12 */
+    padding-bottom: 6.5rem !important; /* pb-26 */
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    gap: 1.5rem !important;
+  }
+
+  /* Slide 1 overrides (Home/About) */
+  .avatar-card {
+    width: 270px !important;
+    height: 270px !important;
+    border-radius: 1.8rem !important;
+  }
+  .slide-title {
+    font-size: 2.75rem !important; /* ~44px */
+    line-height: 1.15 !important;
+    margin-bottom: 0.25rem !important;
+  }
+  .slide-subtitle {
+    font-size: 1.125rem !important; /* text-lg */
+    margin-bottom: 0.75rem !important;
+  }
+  .bio-card {
+    padding: 1.25rem !important; /* p-5 */
+    margin-bottom: 0.5rem !important;
+    border-radius: 1.5rem !important;
+  }
+  .bio-card p {
+    font-size: 0.875rem !important; /* text-sm */
+    line-height: 1.45 !important;
+    margin-bottom: 0.75rem !important;
+  }
+  .bio-card .grid {
+    padding-top: 0.5rem !important;
+    font-size: 0.875rem !important; /* text-sm */
+  }
+  .bio-actions {
+    margin-top: 0.25rem !important;
+  }
+  .bio-actions a {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    font-size: 0.75rem !important;
+    border-radius: 0.875rem !important;
+  }
+
+  /* Slide 2 overrides (Work Experience) */
+  .company-sidebar {
+    width: 270px !important;
+    gap: 1rem !important;
+  }
+  .company-sidebar h2 {
+    font-size: 1.75rem !important; /* text-2xl */
+  }
+  .company-sidebar button {
+    padding: 0.875rem !important; /* compact padding */
+    border-radius: 1.25rem !important;
+  }
+  .company-sidebar button img {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+  }
+  .company-sidebar button .font-semibold {
+    font-size: 0.875rem !important;
+  }
+  .experience-card {
+    padding: 1.5rem !important; /* p-6 */
+    border-radius: 1.8rem !important;
+    gap: 1rem !important;
+  }
+  .experience-card h3 {
+    font-size: 1.35rem !important;
+  }
+  .experience-card p, 
+  .experience-card ul {
+    font-size: 0.825rem !important;
+  }
+  .experience-card li {
+    margin-bottom: 0.25rem !important;
+  }
+  .experience-card .scroll-container {
+    max-height: 220px !important; /* tighter projects scroll box */
+  }
+
+  /* Slide 3 overrides (Education & Credentials) */
+  .education-sidebar {
+    width: 280px !important;
+    gap: 1rem !important;
+  }
+  .education-sidebar h2 {
+    font-size: 1.75rem !important;
+  }
+  .university-card {
+    padding: 1.25rem !important; /* p-5 */
+    gap: 0.75rem !important;
+    border-radius: 1.5rem !important;
+  }
+  .university-card h3 {
+    font-size: 1.25rem !important;
+  }
+  .university-card p {
+    font-size: 0.825rem !important;
+  }
+  .university-highlights {
+    gap: 0.35rem !important;
+  }
+  .credentials-main {
+    gap: 1rem !important;
+  }
+  .credentials-main h2 {
+    font-size: 1.75rem !important;
+  }
+  .credentials-grid {
+    margin-top: 0.25rem !important;
+    gap: 0.75rem !important;
+  }
+  .cert-card {
+    padding: 0.875rem !important;
+    border-radius: 1rem !important;
+  }
+  .cert-card h4 {
+    font-size: 0.825rem !important;
+    margin-bottom: 0.15rem !important;
+  }
+  .cert-card span {
+    font-size: 0.7rem !important;
+  }
+  .cert-card p {
+    font-size: 0.75rem !important;
+  }
+
+  /* Slide 4 overrides (Skills & Languages) */
+  .skills-main {
+    gap: 1rem !important;
+  }
+  .skills-main h2 {
+    font-size: 1.75rem !important;
+  }
+  .skills-panel {
+    padding: 1.25rem !important;
+    gap: 0.65rem !important;
+    border-radius: 1.8rem !important;
+  }
+  .skills-panel .font-bold {
+    font-size: 0.825rem !important;
+  }
+  .skills-panel .skill-progress-bg {
+    height: 0.5rem !important; /* Thinner skill bar */
+  }
+  .languages-sidebar {
+    width: 290px !important;
+    gap: 1rem !important;
+  }
+  .languages-sidebar h2 {
+    font-size: 1.75rem !important;
+  }
+  .languages-card {
+    padding: 1rem !important;
+    gap: 0.5rem !important;
+    border-radius: 1.5rem !important;
+  }
+  .languages-card .rounded-xl {
+    padding: 0.65rem !important;
+  }
+  .languages-card span.font-bold {
+    font-size: 0.825rem !important;
+  }
+  .languages-card .lang-badge {
+    font-size: 0.75rem !important;
+  }
+  .creed-card {
+    padding: 1rem !important;
+    border-radius: 1.5rem !important;
+  }
+  .creed-card p {
+    font-size: 0.825rem !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Slide 5 overrides (Awards Gallery) */
+  .gallery-grid {
+    margin-top: 0.5rem !important;
+    gap: 0.75rem !important;
+  }
+  .gallery-item {
+    height: 190px !important;
+    padding: 0.65rem !important;
+    border-radius: 1.25rem !important;
+  }
+  .gallery-item .w-full {
+    height: 100px !important;
+    border-radius: 0.875rem !important;
+  }
+  .gallery-item h4 {
+    font-size: 0.75rem !important;
+    line-height: 1.2 !important;
+  }
+  .gallery-item p {
+    font-size: 0.65rem !important;
+  }
+}
+
+
