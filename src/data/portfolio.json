@@ -1,0 +1,572 @@
+{
+  "profile": {
+    "welcome": {
+      "en": "Welcome to my portfolio",
+      "jp": "ポートフォリオへようこそ"
+    },
+    "available": {
+      "en": "Available for Work",
+      "jp": "お仕事募集中"
+    },
+    "name": {
+      "en": "David Steven",
+      "jp": "デビッド・スティーブン"
+    },
+    "role": {
+      "en": "IT Developer",
+      "jp": "ITデベロッパー"
+    },
+    "bio": {
+      "en": "A passionate and detail-oriented developer with nearly 4 years of experience in system development using the .NET Framework, C# and SQL Server. Strong focus on backend development and database design and optimization. Highly motivated to explore new technologies, continuously learn, and experiment to improve development efficiency and software quality.",
+      "jp": ".NET Framework、C#、SQL Serverを使用したシステム開発で約4年の経験を持つ、情熱的で細部にこだわるデベロッパーです。C# .NETによるバックエンド開発とSQL Serverを使用したデータベース設計・最適化に強みを持っています。新しい技術の探求、継続的な学習、および開発効率とソフトウェア品質の向上のための実験に強い意欲を持っています。"
+    },
+    "avatar": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/profile/profile.jpeg",
+    "phone": "+62 8777 0178 512",
+    "phoneHref": "tel:+6287770178512",
+    "email": "stev3ndavid@gmail.com",
+    "location": {
+      "en": "Jakarta, Indonesia",
+      "jp": "インドネシア、ジャカルタ"
+    },
+    "birthInfo": {
+      "en": "19 July 2000 (25 y.o.)",
+      "jp": "2000年7月19日（25歳）"
+    },
+    "linkedin": "https://www.linkedin.com/in/stev3ndavid/",
+    "instagram": "https://www.instagram.com/hidavids_",
+    "downloads": [
+      {
+        "label": {
+          "en": "CV (EN)",
+          "jp": "CV"
+        },
+        "href": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/docs/david-steven-cv.pdf",
+        "filename": "David Steven - CV.pdf",
+        "gradient": "from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border-blue-400/20 hover:shadow-blue-500/10"
+      },
+      {
+        "label": {
+          "en": "Rirekisho (JP)",
+          "jp": "履歴書"
+        },
+        "href": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/docs/rirekisho-david-steven.pdf",
+        "filename": "David Steven - Rirekisho V2.pdf",
+        "gradient": "from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 border-purple-400/20 hover:shadow-purple-500/10"
+      },
+      {
+        "label": {
+          "en": "Shokumu (JP)",
+          "jp": "職務経歴書"
+        },
+        "href": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/docs/shokumukeirekisho-david-steven.pdf",
+        "filename": "職務経歴書_David Steven.pdf",
+        "gradient": "from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 border-emerald-400/20 hover:shadow-emerald-500/10"
+      }
+    ]
+  },
+  "workHistory": {
+    "sectionTitle": {
+      "en": "Work History",
+      "jp": "職務経歴"
+    },
+    "sectionSubtitle": {
+      "en": "Nearly 4 years of solid experience in software engineering, handling core banking modules, microservices, and AI integrations.",
+      "jp": "ソフトウェアエンジニアリングにおける約4年の経験。勘定系システムモジュール、マイクロサービス、AI統合を担当。"
+    },
+    "companies": [
+      {
+        "id": "praisindo",
+        "name": "Praisindo Teknologi",
+        "fullName": "Praisindo Teknologi",
+        "logo": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/logos/praisindo.png",
+        "badge": {
+          "en": "Latest",
+          "jp": "最新"
+        },
+        "role": {
+          "en": "IT Developer",
+          "jp": "ITデベロッパー"
+        },
+        "period": {
+          "en": "11/2024 - Present",
+          "jp": "11/2024 - 現在"
+        },
+        "durationBadge": {
+          "en": "Active Duty",
+          "jp": "現職"
+        },
+        "accentColor": "blue",
+        "devEnv": {
+          "en": "ASP.NET (Console, Web, Desktop) using ASPX and Razor Pages (MVC), integration services such as APIs, Web Services, Kafka (Microservices), and WSDL, as well as MS SQL Server.",
+          "jp": "ASPXおよびRazor Pages（MVC）を使用したASP.NET（コンソール、Web、デスクトップ）、API、Webサービス、Kafka（マイクロサービス）、WSDLなどの統合サービス、およびMS SQL Server。"
+        },
+        "responsibilities": [
+          {
+            "text": {
+              "en": "Maintained the Wealth Management System application by identifying and resolving bugs to ensure optimal system performance and stability.",
+              "jp": "資産管理システムアプリケーションの保守を行い、バグの特定と解決を通じてシステムパフォーマンスと安定性を最適化しました。"
+            }
+          },
+          {
+            "text": {
+              "en": "Performed root cause analysis on application issues, documented findings thoroughly, and communicated solutions clearly to stakeholders.",
+              "jp": "アプリケーションの問題に対する根本原因分析を実行し、調査結果を詳細に文書化して利害関係者に明確に解決策を伝えました。"
+            }
+          },
+          {
+            "text": {
+              "en": "Developed internal productivity tools (e.g. Attribute Finder, Document Summarizer) using Local AI (Meta Llama) to streamline daily tasks.",
+              "jp": "ローカルAI（Meta Llama）を使用した社内生産性向上ツール（Attribute Finder、Document Summarizerなど）を開発し、日常業務を効率化しました。"
+            },
+            "highlight": true
+          },
+          {
+            "text": {
+              "en": "Developed and enhanced systems based on client requirements, utilizing available technologies and existing architectures.",
+              "jp": "クライアントの要件に基づいて、利用可能な技術と既存のアーキテクチャを活用してシステムを開発および強化しました。"
+            }
+          }
+        ]
+      },
+      {
+        "id": "bca",
+        "name": "Bank Central Asia",
+        "fullName": "PT. Bank Central Asia, Tbk",
+        "logo": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/logos/bca.png",
+        "badge": {
+          "en": "2.5 Years",
+          "jp": "2.5年"
+        },
+        "role": {
+          "en": "IT Developer",
+          "jp": "ITデベロッパー"
+        },
+        "period": {
+          "en": "06/2022 - 11/2024",
+          "jp": "06/2022 - 11/2024"
+        },
+        "durationBadge": {
+          "en": "2 Years 5 Mos",
+          "jp": "2年5ヶ月"
+        },
+        "accentColor": "indigo",
+        "projects": [
+          {
+            "title": "Otomasi Rekon - RRP VA",
+            "desc": {
+              "en": "Develop reader raw data and compare module R5139 series to get difference in transaction amount with console base and SQL Stored Procedure.",
+              "jp": "コンソールベースおよびSQLストアドプロシージャを使用して、生データを読み取りR5139シリーズモジュールと比較して取引金額の差分を取得する機能を開発。"
+            }
+          },
+          {
+            "title": "VEBS - Fee Tunai",
+            "desc": {
+              "en": "Develop all module. Separate transaction with fee tunai and creating VLJ Journal using Outsystems and SQL Server.",
+              "jp": "全モジュールの開発。OutsystemsとSQL Serverを使用し、現金手数料取引の分離およびVLJジャーナルの作成を担当。"
+            }
+          },
+          {
+            "title": "Neonbox - Integration With PEMDA",
+            "desc": {
+              "en": "Develop approval system for direct tax payment and automatic systems generator for tax payment result using C# MVC, C# ADO.NET, and SQL Server.",
+              "jp": "C# MVC、C# ADO.NET、SQL Serverを使用し、地方税直接支払いの承認システムおよび支払結果の自動システムジェネレーターを開発。"
+            }
+          },
+          {
+            "title": "APPV2 - Encrypting Documents",
+            "desc": {
+              "en": "Encrypting documents containing withholding tax information, Develop mail with encrypted attachment with C# .NET.",
+              "jp": "源泉徴収税情報を含むドキュメントの暗号化。C# .NETを使用し、暗号化添付ファイル付きのメール送信機能を開発。"
+            }
+          },
+          {
+            "title": "APPV2 - Urgent Changes OCR & PKS",
+            "desc": {
+              "en": "Develop all changes JSON Structure and API Request For OCR and PKS Structure using C# MVC.",
+              "jp": "C# MVCを使用し、OCRおよびPKS構造用のすべてのJSON構造変更およびAPIリクエストを開発。"
+            }
+          },
+          {
+            "title": "VEBS - MCA",
+            "desc": {
+              "en": "Develop manual correction module with new transaction code, currency, and EBS Text Structure using C# ASPX and SQL Server.",
+              "jp": "C# ASPXおよびSQL Serverを使用し、新しい取引コード、通貨、およびEBSテキスト構造を備えた手動修正モジュールを開発。"
+            }
+          },
+          {
+            "title": "VEBS - QRIS & Manual Correction",
+            "desc": {
+              "en": "Develop QRIS Manual Correction Modules, QRIS Correction Modules with raw data reference (EAIACQQR3, EAITXNUnsettle, InquirySettlement) , and Generating GMS Journal and EBS Text for mainframe using C# ASPX and SQL Server.",
+              "jp": "C# ASPXおよびSQL Serverを使用し、QRIS手動修正モジュール、生データ参照QRIS修正モジュール、およびメインフレーム用のGMSジャーナルとEBSテキストの生成を開発。"
+            }
+          },
+          {
+            "title": "Frozen Mirror Development Tools",
+            "desc": {
+              "en": "Develop all development tools ex: PCSecure Unlocker, Find UID, Find Link, Query Killer and Monitoring, Link Server, Showing all application role, group and users using C# ADO.NET and SQL Server.",
+              "jp": "C# ADO.NETおよびSQL Serverを使用し、PCSecure Unlocker、UID検索、リンク検索、クエリキラーおよび監視、リンクサーバー、役割/グループ/ユーザー表示などの開発ツール全般を開発。"
+            }
+          },
+          {
+            "title": "VEBS - KKPD",
+            "desc": {
+              "en": "Develop debit correction module with KKPD rules and generating GMS KKPD Journal using C# ASPX and SQL Server.",
+              "jp": "C# ASPXおよびSQL Serverを使用し、KKPD規則に準拠したデビット修正モジュールおよびGMS KKPDジャーナル生成機能を開発。"
+            }
+          },
+          {
+            "title": "CRM CTV",
+            "desc": {
+              "en": "Develop automatic system based on inserting all customer complaints from CRM using C# ADO.NET and SQL Server.",
+              "jp": "C# ADO.NETおよびSQL Serverを使用し、CRMからの顧客苦情入力を処理する自動化システムを開発。"
+            }
+          },
+          {
+            "title": "APPV2 - Esign Migration",
+            "desc": {
+              "en": "Moved all E-Sign application modules to APPV2 using C# MVC and SQL Server.",
+              "jp": "C# MVCおよびSQL Serverを使用し、すべての電子署名アプリケーションモジュールをAPPV2に移行。"
+            }
+          },
+          {
+            "title": "APPV2 - Dashboard Qlicksense",
+            "desc": {
+              "en": "Develop excel generator for qicksense datasource using C# ADO.NET and SQL Server.",
+              "jp": "C# ADO.NETおよびSQL Serverを使用し、Qlicksenseデータソース用のExcelジェネレーターを開発。"
+            }
+          },
+          {
+            "title": "APPV2 - Enhancement",
+            "desc": {
+              "en": "Develop all modules for invoice verification, dashboard, deposit, alocation, etc using C# MVC and SQL Server.",
+              "jp": "C# MVCおよびSQL Serverを使用し、請求書検証、ダッシュボード、預金、割り当てなどの全モジュールを開発。"
+            }
+          },
+          {
+            "title": "APPV2 - EFaktur",
+            "desc": {
+              "en": "Develop document management, mastering, and generate mail using C# MVC, AJAX, and SQL Server.",
+              "jp": "C# MVC、AJAX、SQL Serverを使用し、ドキュメント管理、マスタリング、およびメール生成機能を開発。"
+            }
+          },
+          {
+            "title": "APPV2 - Neonbox",
+            "desc": {
+              "en": "Develop all module, ex: History, Documenting, Master, Tax Payment, etc using C# MVC and SQL Server.",
+              "jp": "C# MVCおよびSQL Serverを使用し、履歴、文書化、マスタ、税金支払いなどの全モジュールを開発。"
+            }
+          }
+        ]
+      },
+      {
+        "id": "olagafood",
+        "name": "Olagafood Industry",
+        "fullName": "Olagafood Industry",
+        "logo": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/logos/olagafood.jpeg",
+        "badge": {
+          "en": "Administrative",
+          "jp": "事務管理"
+        },
+        "role": {
+          "en": "Frontliner Admin",
+          "jp": "フロントライナー管理者"
+        },
+        "period": {
+          "en": "06/2021 - 02/2022",
+          "jp": "06/2021 - 02/2022"
+        },
+        "durationBadge": {
+          "en": "8 Mos",
+          "jp": "8ヶ月"
+        },
+        "accentColor": "rose",
+        "responsibilities": [
+          {
+            "text": {
+              "en": "Made receipts and processed invoices for key suppliers.",
+              "jp": "主要仕入先向けの領収書作成およびインボイス処理を行いました。"
+            }
+          },
+          {
+            "text": {
+              "en": "Checked and verified current accounts for regular suppliers.",
+              "jp": "定期仕入先用の経常勘定の点検および検証を行いました。"
+            }
+          },
+          {
+            "text": {
+              "en": "Legalized administrative export documents for global distribution.",
+              "jp": "グローバル配信用の行政輸出書類の公認手続きを行いました。"
+            }
+          },
+          {
+            "text": {
+              "en": "Compiled, organized, and archived strict business compliance documents.",
+              "jp": "厳格なビジネスコンプライアンス文書の編纂、整理、およびアーカイブを行いました。"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "education": {
+    "sectionTitle": {
+      "en": "Education",
+      "jp": "学歴"
+    },
+    "university": {
+      "en": "Mikroskil University",
+      "jp": "ミクロスキル大学"
+    },
+    "degree": {
+      "en": "Bachelor Degree",
+      "jp": "学士課程"
+    },
+    "majorBadge": {
+      "en": "IS Major",
+      "jp": "情報システム専攻"
+    },
+    "majorName": {
+      "en": "Information System",
+      "jp": "情報システム科"
+    },
+    "period": "01/2017 - 07/2021",
+    "highlights": [
+      {
+        "label": {
+          "en": "GPA Scholarship:",
+          "jp": "GPA奨学金："
+        },
+        "detail": {
+          "en": "Awarded scholarship for maintaining the highest GPA (2017/2018).",
+          "jp": "最高GPAを維持したことによる奨学金の授与（2017/2018）。"
+        }
+      },
+      {
+        "label": {
+          "en": "Best Champion:",
+          "jp": "最優秀賞："
+        },
+        "detail": {
+          "en": "Web Programming Competition by Methodist University 2018.",
+          "jp": "メソジスト大学主催ウェブプログラミングコンテスト 2018。"
+        }
+      }
+    ]
+  },
+  "certificates": [
+    {
+      "title": {
+        "en": "Intro To Data Analytics",
+        "jp": "データ分析入門"
+      },
+      "issuer": "RevoU",
+      "date": "05/2022 - Present",
+      "color": "from-blue-500/20 to-indigo-500/20"
+    },
+    {
+      "title": {
+        "en": "Japanese Level Basic",
+        "jp": "日本語基礎レベル"
+      },
+      "issuer": "One Third Consulting & Abroad",
+      "date": "03/2022 - Present",
+      "color": "from-red-500/20 to-pink-500/20"
+    },
+    {
+      "title": {
+        "en": "Mikroskil Mobile Application Competition",
+        "jp": "ミクロスキルモバイルアプリコンペ"
+      },
+      "issuer": "Mikroskil",
+      "date": "07/2020 - Present",
+      "color": "from-purple-500/20 to-indigo-500/20"
+    },
+    {
+      "title": {
+        "en": "Japanese Language Proficiency Test Level N4",
+        "jp": "日本語能力試験 N4"
+      },
+      "issuer": "The Japan Foundation",
+      "date": "01/2018 - Present",
+      "color": "from-amber-500/20 to-orange-500/20"
+    },
+    {
+      "title": {
+        "en": "Mikroskil Powerful Training Rise Of The iGeneration",
+        "jp": "ミクロスキルパワフルトレーニング iGenerationの台頭"
+      },
+      "issuer": "Mikroskil",
+      "date": "09/2017 - Present",
+      "color": "from-emerald-500/20 to-teal-500/20"
+    },
+    {
+      "title": {
+        "en": "Japanese Language Proficiency Test Level N5",
+        "jp": "日本語能力試験 N5"
+      },
+      "issuer": "The Japan Foundation",
+      "date": "01/2017 - Present",
+      "color": "from-rose-500/20 to-red-500/20"
+    }
+  ],
+  "skills": [
+    {
+      "name": ".NET C# (ASPX, ASP, MVC, ADO.NET, .NET Core)",
+      "level": 90,
+      "type": "Advanced"
+    },
+    {
+      "name": "SQL (SQL Server)",
+      "level": 90,
+      "type": "Advanced"
+    },
+    {
+      "name": "Razor Pages",
+      "level": 85,
+      "type": "Advanced"
+    },
+    {
+      "name": "JavaScript",
+      "level": 70,
+      "type": "Intermediate"
+    },
+    {
+      "name": "Ajax",
+      "level": 75,
+      "type": "Intermediate"
+    },
+    {
+      "name": "AI Integration (Local AI, Llama)",
+      "level": 75,
+      "type": "Intermediate"
+    },
+    {
+      "name": "Kafka (Microservices)",
+      "level": 55,
+      "type": "Basic"
+    }
+  ],
+  "languages": [
+    {
+      "name": {
+        "en": "Bahasa Indonesia",
+        "jp": "インドネシア語"
+      },
+      "level": {
+        "en": "Native",
+        "jp": "ネイティブ"
+      },
+      "color": "emerald"
+    },
+    {
+      "name": {
+        "en": "English",
+        "jp": "英語"
+      },
+      "level": {
+        "en": "Intermediate",
+        "jp": "中級"
+      },
+      "color": "indigo"
+    },
+    {
+      "name": {
+        "en": "Japanese",
+        "jp": "日本語"
+      },
+      "level": {
+        "en": "Intermediate",
+        "jp": "中級"
+      },
+      "color": "pink"
+    }
+  ],
+  "creed": {
+    "title": {
+      "en": "Development Creed",
+      "jp": "開発信条"
+    },
+    "body": {
+      "en": "\"Focus on developing secure, optimized, and highly reliable software solutions. Continually learning and integrating AI and advanced architectures to keep software performance at its absolute peak.\"",
+      "jp": "「安全で最適化された、信頼性の高いソフトウェアソリューションの開発に焦点を当てています。継続的に学習し、AIや高度なアーキテクチャを統合して、ソフトウェアのパフォーマンスを絶対的なピークに維持します。」"
+    }
+  },
+  "gallery": {
+    "sectionTitle": {
+      "en": "Awards Gallery",
+      "jp": "アワードギャラリー"
+    },
+    "sectionSubtitle": {
+      "en": "Interactive credentials library. Click any image below to open a high-resolution, full-screen interactive preview.",
+      "jp": "インタラクティブな資格・証明書ライブラリ。画像をクリックすると、高解像度のフルスクリーンプレビューが開きます。"
+    },
+    "items": [
+      {
+        "src": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/gallery/scholarship.jpeg",
+        "title": {
+          "en": "Highest GPA Scholarship (Mikroskil)",
+          "jp": "最高GPA奨学金（ミクロスキル大学）"
+        },
+        "issuer": {
+          "en": "Mikroskil University",
+          "jp": "ミクロスキル大学"
+        },
+        "color": "from-amber-500/20 to-yellow-500/20",
+        "orientation": "landscape"
+      },
+      {
+        "src": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/gallery/web-programming-winner.jpeg",
+        "title": {
+          "en": "Best Champion Web Programming",
+          "jp": "ウェブプログラミング最優秀賞"
+        },
+        "issuer": {
+          "en": "Methodist University",
+          "jp": "メソジスト大学"
+        },
+        "color": "from-blue-500/20 to-indigo-500/20",
+        "orientation": "landscape"
+      },
+      {
+        "src": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/gallery/mobile-application-competition.jpeg",
+        "title": {
+          "en": "Mobile App Competition Finalist",
+          "jp": "モバイルアプリコンペティションファイナリスト"
+        },
+        "issuer": {
+          "en": "Mikroskil University",
+          "jp": "ミクロスキル大学"
+        },
+        "color": "from-purple-500/20 to-pink-500/20",
+        "orientation": "landscape"
+      },
+      {
+        "src": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/gallery/jlpt-n4.jpeg",
+        "title": {
+          "en": "JLPT N4 Proficiency Certificate",
+          "jp": "日本語能力試験 N4 合格証明書"
+        },
+        "issuer": {
+          "en": "The Japan Foundation",
+          "jp": "国際交流基金"
+        },
+        "color": "from-rose-500/20 to-red-500/20",
+        "orientation": "landscape"
+      },
+      {
+        "src": "https://ywpfstrtcp8kfqv9.public.blob.vercel-storage.com/assets/gallery/jlpt-n5.jpeg",
+        "title": {
+          "en": "JLPT N5 Proficiency Certificate",
+          "jp": "日本語能力試験 N5 合格証明書"
+        },
+        "issuer": {
+          "en": "The Japan Foundation",
+          "jp": "国際交流基金"
+        },
+        "color": "from-emerald-500/20 to-teal-500/20",
+        "orientation": "landscape"
+      }
+    ]
+  }
+}

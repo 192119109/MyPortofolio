@@ -1,1153 +1,1785 @@
 "use client";
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Keyboard } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/navigation';
-import { 
-    Mail, 
-    Linkedin, 
-    Instagram, 
-    Phone, 
-    MapPin, 
-    Calendar, 
-    Briefcase, 
-    GraduationCap, 
-    Award, 
-    Code2, 
-    Sparkles, 
-    CheckCircle2, 
-    Globe, 
-    Activity,
-    ChevronLeft,
-    ChevronRight,
-    Download,
-    Eye,
-    X,
-    User
+import { Swiper, SwiperSlide } from "swiper/react";
+import {
+  Navigation,
+  Keyboard,
+  Parallax,
+  EffectCreative,
+  EffectCoverflow,
+} from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/effect-creative";
+import "swiper/css/effect-coverflow";
+import {
+  Mail,
+  Linkedin,
+  Instagram,
+  Phone,
+  MapPin,
+  Calendar,
+  Briefcase,
+  GraduationCap,
+  Award,
+  Code2,
+  Sparkles,
+  CheckCircle2,
+  Globe,
+  Activity,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Eye,
+  X,
+  User,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import type { AccentColor, PortfolioData } from "@/types/portfolio";
 
-export default function HeroSlider() {
-    const prevRef = useRef<HTMLButtonElement>(null);
-    const nextRef = useRef<HTMLButtonElement>(null);
-    
-    // Swiper instance state to enable custom programmatic tab navigation
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-    const [swiper, setSwiper] = useState<any>(null);
-    
-    // Active slide state to trigger staggered animations on slide entry
-    const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-    
-    // Active company state for Slide 2
-    const [activeCompany, setActiveCompany] = useState<"praisindo" | "bca" | "olagafood">("praisindo");
+const ACCENT_STYLES: Record<
+  AccentColor,
+  {
+    tabActive: string;
+    tabBadge: string;
+    rolePill: string;
+    checkIcon: string;
+    dot: string;
+  }
+> = {
+  blue: {
+    tabActive: "bg-blue-600/15 border-blue-500/40 text-white shadow-lg",
+    tabBadge: "text-blue-400",
+    rolePill: "bg-blue-500/20 text-blue-300 border-blue-500/20",
+    checkIcon: "text-blue-400",
+    dot: "bg-blue-400",
+  },
+  indigo: {
+    tabActive: "bg-indigo-600/15 border-indigo-500/40 text-white shadow-lg",
+    tabBadge: "text-indigo-400",
+    rolePill: "bg-indigo-500/20 text-indigo-300 border-indigo-500/20",
+    checkIcon: "text-indigo-400",
+    dot: "bg-indigo-400",
+  },
+  rose: {
+    tabActive: "bg-rose-600/15 border-rose-500/40 text-white shadow-lg",
+    tabBadge: "text-rose-400",
+    rolePill: "bg-rose-500/20 text-rose-300 border-rose-500/20",
+    checkIcon: "text-rose-400",
+    dot: "bg-rose-400",
+  },
+  emerald: {
+    tabActive: "bg-emerald-600/15 border-emerald-500/40 text-white shadow-lg",
+    tabBadge: "text-emerald-400",
+    rolePill: "bg-emerald-500/20 text-emerald-300 border-emerald-500/20",
+    checkIcon: "text-emerald-400",
+    dot: "bg-emerald-400",
+  },
+  purple: {
+    tabActive: "bg-purple-600/15 border-purple-500/40 text-white shadow-lg",
+    tabBadge: "text-purple-400",
+    rolePill: "bg-purple-500/20 text-purple-300 border-purple-500/20",
+    checkIcon: "text-purple-400",
+    dot: "bg-purple-400",
+  },
+  amber: {
+    tabActive: "bg-amber-600/15 border-amber-500/40 text-white shadow-lg",
+    tabBadge: "text-amber-400",
+    rolePill: "bg-amber-500/20 text-amber-300 border-amber-500/20",
+    checkIcon: "text-amber-400",
+    dot: "bg-amber-400",
+  },
+};
 
-    // Fullscreen image preview lightbox state
-    const [selectedImage, setSelectedImage] = useState<{ src: string; title: string } | null>(null);
+const LANGUAGE_BADGE_STYLES: Record<string, string> = {
+  emerald: "bg-emerald-600/20 text-emerald-300 border-emerald-500/20",
+  indigo: "bg-indigo-600/20 text-indigo-300 border-indigo-500/20",
+  pink: "bg-pink-600/20 text-pink-300 border-pink-500/20",
+  blue: "bg-blue-600/20 text-blue-300 border-blue-500/20",
+  amber: "bg-amber-600/20 text-amber-300 border-amber-500/20",
+};
 
-    // Language state: 'en' for English, 'jp' for Japanese
-    const [lang, setLang] = useState<"en" | "jp">("en");
+const UI_LABELS = {
+  en: {
+    devEnv: "Development Environment",
+    keyResp: "Key Responsibilities",
+    projectsHeader: "Projects & System Modules Portfolio",
+    majorStudy: "Major Study",
+    highlights: "Key Highlights & Honors",
+    credentials: "Credentials",
+    techExp: "Technical Expertise",
+    languages: "Languages",
+    skillType: {
+      Advanced: "Advanced",
+      Intermediate: "Intermediate",
+      Basic: "Basic",
+    },
+    dock: ["About", "Experience", "Education", "Skills", "Awards"],
+  },
+  jp: {
+    devEnv: "開発環境",
+    keyResp: "主な担当業務",
+    projectsHeader: "プロジェクト・システムモジュールポートフォリオ",
+    majorStudy: "専攻",
+    highlights: "受賞歴・奨学金",
+    credentials: "資格・証明書",
+    techExp: "技術的専門知識",
+    languages: "対応言語",
+    skillType: {
+      Advanced: "上級",
+      Intermediate: "中級",
+      Basic: "基礎",
+    },
+    dock: ["自己紹介", "経歴", "学歴", "スキル", "受賞歴"],
+  },
+} as const;
 
+function ZoomableGalleryFrame({
+  src,
+  alt,
+  isPortrait,
+  isCurrent,
+  onSelectSlide,
+  onZoomStateChange,
+}: {
+  src: string;
+  alt: string;
+  isPortrait: boolean;
+  isCurrent: boolean;
+  onSelectSlide: () => void;
+  onZoomStateChange: (zoomed: boolean) => void;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+  }>({ active: false, startX: 0, startY: 0, originX: 0, originY: 0 });
+  const pinchRef = useRef<{
+    active: boolean;
+    startDist: number;
+    startScale: number;
+  }>({ active: false, startDist: 0, startScale: 1 });
 
-    // Comprehensive Translation Dictionary
-    const t = {
-        en: {
-            welcome: "Welcome to my portfolio",
-            available: "Available for Work",
-            title: "David Steven",
-            role: "IT Developer",
-            bio: "A passionate and detail-oriented developer with nearly 4 years of experience in system development using the .NET Framework, C# and SQL Server. Strong focus on backend development and database design and optimization. Highly motivated to explore new technologies, continuously learn, and experiment to improve development efficiency and software quality.",
-            swipe: "Swipe left to see Experience",
-            downloadCv: "CV (EN)",
-            downloadRir: "Rirekisho (JP)",
-            downloadSho: "Shokumu (JP)",
-            workHistory: "Work History",
-            workSub: "Nearly 4 years of solid experience in software engineering, handling core banking modules, microservices, and AI integrations.",
-            latest: "Latest",
-            years: "2.5 Years",
-            admin: "Administrative",
-            activeDuty: "Active Duty",
-            devEnv: "Development Environment",
-            keyResp: "Key Responsibilities",
-            projectsHeader: "Projects & System Modules Portfolio",
-            education: "Education",
-            bachDegree: "Bachelor Degree",
-            isMajor: "IS Major",
-            majorStudy: "Major Study",
-            isMajorName: "Information System",
-            highlights: "Key Highlights & Honors",
-            gpaSchol: "GPA Scholarship: Awarded scholarship for maintaining the highest GPA (2017/2018).",
-            bestChamp: "Best Champion: Web Programming Competition by Methodist University 2018.",
-            credentials: "Credentials",
-            techExp: "Technical Expertise",
-            languages: "Languages",
-            native: "Native",
-            intermediate: "Intermediate",
-            creedTitle: "Development Creed",
-            creedBody: "\"Focus on developing secure, optimized, and highly reliable software solutions. Continually learning and integrating AI and advanced architectures to keep software performance at its absolute peak.\"",
-            awardsGallery: "Awards Gallery",
-            gallerySub: "Interactive credentials library. Click any image below to open a high-resolution, full-screen interactive preview.",
-            praisindoEnv: "ASP.NET (Console, Web, Desktop) using ASPX and Razor Pages (MVC), integration services such as APIs, Web Services, Kafka (Microservices), and WSDL, as well as MS SQL Server.",
-            praisindoResp1: "Maintained the Wealth Management System application by identifying and resolving bugs to ensure optimal system performance and stability.",
-            praisindoResp2: "Performed root cause analysis on application issues, documented findings thoroughly, and communicated solutions clearly to stakeholders.",
-            praisindoResp3: "Developed internal productivity tools (e.g. Attribute Finder, Document Summarizer) using Local AI (Meta Llama) to streamline daily tasks.",
-            praisindoResp4: "Developed and enhanced systems based on client requirements, utilizing available technologies and existing architectures.",
-            olagafoodResp1: "Made receipts and processed invoices for key suppliers.",
-            olagafoodResp2: "Checked and verified current accounts for regular suppliers.",
-            olagafoodResp3: "Legalized administrative export documents for global distribution.",
-            olagafoodResp4: "Compiled, organized, and archived strict business compliance documents."
-        },
-        jp: {
-            welcome: "ポートフォリオへようこそ",
-            available: "お仕事募集中",
-            title: "デビッド・スティーブン",
-            role: "ITデベロッパー",
-            bio: ".NET Framework、C#、SQL Serverを使用したシステム開発で約4年の経験を持つ、情熱的で細部にこだわるデベロッパーです。C# .NETによるバックエンド開発とSQL Serverを使用したデータベース設計・最適化に強みを持っています。新しい技術の探求、継続的な学習、および開発効率とソフトウェア品質の向上のための実験に強い意欲を持っています。",
-            swipe: "左へスワイプして経歴を見る",
-            downloadCv: "CV",
-            downloadRir: "履歴書",
-            downloadSho: "職務経歴書",
-            workHistory: "職務経歴",
-            workSub: "ソフトウェアエンジニアリングにおける約4年の経験。勘定系システムモジュール、マイクロサービス、AI統合を担当。",
-            latest: "最新",
-            years: "2.5年",
-            admin: "事務管理",
-            activeDuty: "現職",
-            devEnv: "開発環境",
-            keyResp: "主な担当業務",
-            projectsHeader: "プロジェクト・システムモジュールポートフォリオ",
-            education: "学歴",
-            bachDegree: "学士課程",
-            isMajor: "情報システム専攻",
-            majorStudy: "専攻",
-            isMajorName: "情報システム科",
-            highlights: "受賞歴・奨学金",
-            gpaSchol: "GPA奨学金：最高GPAを維持したことによる奨学金の授与（2017/2018）。",
-            bestChamp: "最優秀賞：メソジスト大学主催ウェブプログラミングコンテスト 2018。",
-            credentials: "資格・証明書",
-            techExp: "技術的専門知識",
-            languages: "対応言語",
-            native: "ネイティブ",
-            intermediate: "中級",
-            creedTitle: "開発信条",
-            creedBody: "「安全で最適化された、信頼性の高いソフトウェアソリューションの開発に焦点を当てています。継続的に学習し、AIや高度なアーキテクチャを統合して、ソフトウェアのパフォーマンスを絶対的なピークに維持します。」",
-            awardsGallery: "アワードギャラリー",
-            gallerySub: "インタラクティブな資格・証明書ライブラリ。画像をクリックすると、高解像度のフルスクリーンプレビューが開きます。",
-            praisindoEnv: "ASPXおよびRazor Pages（MVC）を使用したASP.NET（コンソール、Web、デスクトップ）、API、Webサービス、Kafka（マイクロサービス）、WSDLなどの統合サービス、およびMS SQL Server。",
-            praisindoResp1: "資産管理システムアプリケーション of 保守を行い、バグの特定と解決を通じてシステムパフォーマンスと安定性を最適化しました。",
-            praisindoResp2: "アプリケーションの問題に対する根本原因分析を実行し、調査結果を詳細に文書化して利害関係者に明確に解決策を伝えました。",
-            praisindoResp3: "ローカルAI（Meta Llama）を使用した社内生産性向上ツール（Attribute Finder、Document Summarizerなど）を開発し、日常業務を効率化しました。",
-            praisindoResp4: "クライアントの要件に基づいて、利用可能な技術と既存のアーキテクチャを活用してシステムを開発および強化しました。",
-            olagafoodResp1: "主要仕入先向けの領収書作成およびインボイス処理を行いました。",
-            olagafoodResp2: "定期仕入先用の経常勘定の点検および検証を行いました。",
-            olagafoodResp3: "グローバル配信用の行政輸出書類の公認手続きを行いました。",
-            olagafoodResp4: "厳格なビジネスコンプライアンス文書の編纂、整理、およびアーカイブを行いました。"
+  // Reset zoom when switching away from this slide
+  useEffect(() => {
+    if (!isCurrent && scale !== 1) {
+      setScale(1);
+      setOffset({ x: 0, y: 0 });
+    }
+  }, [isCurrent, scale]);
+
+  useEffect(() => {
+    if (isCurrent) {
+      onZoomStateChange(scale > 1.02);
+    }
+  }, [isCurrent, scale, onZoomStateChange]);
+
+  // Native non-passive wheel listener for laptop trackpad pinch-to-zoom (ctrlKey)
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setScale((prev) => {
+        const next = Math.min(3.5, Math.max(1, prev - e.deltaY * 0.01));
+        if (next <= 1.02) {
+          setOffset({ x: 0, y: 0 });
+          return 1;
         }
+        return Number(next.toFixed(2));
+      });
     };
 
-    // BCA experience data (with dynamic translation support)
-    const bcaExperience = [
-        { 
-            title: "Otomasi Rekon - RRP VA", 
-            desc: lang === "en" 
-                ? "Develop reader raw data and compare module R5139 series to get difference in transaction amount with console base and SQL Stored Procedure." 
-                : "コンソールベースおよびSQLストアドプロシージャを使用して、生データを読み取りR5139シリーズモジュールと比較して取引金額の差分を取得する機能を開発。" 
-        },
-        { 
-            title: "VEBS - Fee Tunai", 
-            desc: lang === "en" 
-                ? "Develop all module. Separate transaction with fee tunai and creating VLJ Journal using Outsystems and SQL Server." 
-                : "全モジュールの開発。OutsystemsとSQL Serverを使用し、現金手数料取引の分離およびVLJジャーナルの作成を担当。" 
-        },
-        { 
-            title: "Neonbox - Integration With PEMDA", 
-            desc: lang === "en" 
-                ? "Develop approval system for direct tax payment and automatic systems generator for tax payment result using C# MVC, C# ADO.NET, and SQL Server." 
-                : "C# MVC、C# ADO.NET、SQL Serverを使用し、地方税直接支払いの承認システムおよび支払結果の自動システムジェネレーターを開発。" 
-        },
-        { 
-            title: "APPV2 - Encrypting Documents", 
-            desc: lang === "en" 
-                ? "Encrypting documents containing withholding tax information, Develop mail with encrypted attachment with C# .NET." 
-                : "源泉徴収税情報を含むドキュメントの暗号化。C# .NETを使用し、暗号化添付ファイル付きのメール送信機能を開発。" 
-        },
-        { 
-            title: "APPV2 - Urgent Changes OCR & PKS", 
-            desc: lang === "en" 
-                ? "Develop all changes JSON Structure and API Request For OCR and PKS Structure using C# MVC." 
-                : "C# MVCを使用し、OCRおよびPKS構造用のすべてのJSON構造変更およびAPIリクエストを開発。" 
-        },
-        { 
-            title: "VEBS - MCA", 
-            desc: lang === "en" 
-                ? "Develop manual correction module with new transaction code, currency, and EBS Text Structure using C# ASPX and SQL Server." 
-                : "C# ASPXおよびSQL Serverを使用し、新しい取引コード、通貨、およびEBSテキスト構造を備えた手動修正モジュールを開発。" 
-        },
-        { 
-            title: "VEBS - QRIS & Manual Correction", 
-            desc: lang === "en" 
-                ? "Develop QRIS Manual Correction Modules, QRIS Correction Modules with raw data reference (EAIACQQR3, EAITXNUnsettle, InquirySettlement) , and Generating GMS Journal and EBS Text for mainframe using C# ASPX and SQL Server." 
-                : "C# ASPXおよびSQL Serverを使用し、QRIS手動修正モジュール、生データ参照QRIS修正モジュール、およびメインフレーム用のGMSジャーナルとEBSテキストの生成を開発。" 
-        },
-        { 
-            title: "Frozen Mirror Development Tools", 
-            desc: lang === "en" 
-                ? "Develop all development tools ex: PCSecure Unlocker, Find UID, Find Link, Query Killer and Monitoring, Link Server, Showing all application role, group and users using C# ADO.NET and SQL Server." 
-                : "C# ADO.NETおよびSQL Serverを使用し、PCSecure Unlocker、UID検索、リンク検索、クエリキラーおよび監視、リンクサーバー、役割/グループ/ユーザー表示などの開発ツール全般を開発。" 
-        },
-        { 
-            title: "VEBS - KKPD", 
-            desc: lang === "en" 
-                ? "Develop debit correction module with KKPD rules and generating GMS KKPD Journal using C# ASPX and SQL Server." 
-                : "C# ASPXおよびSQL Serverを使用し、KKPD規則に準拠したデビット修正モジュールおよびGMS KKPDジャーナル生成機能を開発。" 
-        },
-        { 
-            title: "CRM CTV", 
-            desc: lang === "en" 
-                ? "Develop automatic system based on inserting all customer complaints from CRM using C# ADO.NET and SQL Server." 
-                : "C# ADO.NETおよびSQL Serverを使用し、CRMからの顧客苦情入力を処理する自動化システムを開発。" 
-        },
-        { 
-            title: "APPV2 - Esign Migration", 
-            desc: lang === "en" 
-                ? "Moved all E-Sign application modules to APPV2 using C# MVC and SQL Server." 
-                : "C# MVCおよびSQL Serverを使用し、すべての電子署名アプリケーションモジュールをAPPV2に移行。" 
-        },
-        { 
-            title: "APPV2 - Dashboard Qlicksense", 
-            desc: lang === "en" 
-                ? "Develop excel generator for qicksense datasource using C# ADO.NET and SQL Server." 
-                : "C# ADO.NETおよびSQL Serverを使用し、Qlicksenseデータソース用のExcelジェネレーターを開発。" 
-        },
-        { 
-            title: "APPV2 - Enhancement", 
-            desc: lang === "en" 
-                ? "Develop all modules for invoice verification, dashboard, deposit, alocation, etc using C# MVC and SQL Server." 
-                : "C# MVCおよびSQL Serverを使用し、請求書検証、ダッシュボード、預金、割り当てなどの全モジュールを開発。" 
-        },
-        { 
-            title: "APPV2 - EFaktur", 
-            desc: lang === "en" 
-                ? "Develop document management, mastering, and generate mail using C# MVC, AJAX, and SQL Server." 
-                : "C# MVC、AJAX、SQL Serverを使用し、ドキュメント管理、マスタリング、およびメール生成機能を開発。" 
-        },
-        { 
-            title: "APPV2 - Neonbox", 
-            desc: lang === "en" 
-                ? "Develop all module, ex: History, Documenting, Master, Tax Payment, etc using C# MVC and SQL Server." 
-                : "C# MVCおよびSQL Serverを使用し、履歴、文書化、マスタ、税金支払いなどの全モジュールを開発。" 
+    el.addEventListener("wheel", handleWheel, { passive: false });
+    return () => el.removeEventListener("wheel", handleWheel);
+  }, []);
+
+  const applyScale = (next: number) => {
+    const clamped = Math.min(3.5, Math.max(1, next));
+    setScale(clamped);
+    if (clamped <= 1.02) {
+      setScale(1);
+      setOffset({ x: 0, y: 0 });
+    }
+  };
+
+  const getTouchDist = (touches: React.TouchList) => {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.hypot(dx, dy);
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        if (!isCurrent) {
+          onSelectSlide();
+          return;
         }
-    ];
-
-    // Certificates data (with dynamic translation support)
-    const certificates = [
-        { 
-            title: lang === "en" ? "Intro To Data Analytics" : "データ分析入門", 
-            issuer: "RevoU", 
-            date: "05/2022 - Present", 
-            color: "from-blue-500/20 to-indigo-500/20" 
-        },
-        { 
-            title: lang === "en" ? "Japanese Level Basic" : "日本語基礎レベル", 
-            issuer: "One Third Consulting & Abroad", 
-            date: "03/2022 - Present", 
-            color: "from-red-500/20 to-pink-500/20" 
-        },
-        { 
-            title: lang === "en" ? "Mikroskil Mobile Application Competition" : "ミクロスキルモバイルアプリコンペ", 
-            issuer: "Mikroskil", 
-            date: "07/2020 - Present", 
-            color: "from-purple-500/20 to-indigo-500/20" 
-        },
-        { 
-            title: lang === "en" ? "Japanese Language Proficiency Test Level N4" : "日本語能力試験 N4", 
-            issuer: "The Japan Foundation", 
-            date: "01/2018 - Present", 
-            color: "from-amber-500/20 to-orange-500/20" 
-        },
-        { 
-            title: lang === "en" ? "Mikroskil Powerful Training Rise Of The iGeneration" : "ミクロスキルパワフルトレーニング iGenerationの台頭", 
-            issuer: "Mikroskil", 
-            date: "09/2017 - Present", 
-            color: "from-emerald-500/20 to-teal-500/20" 
-        },
-        { 
-            title: lang === "en" ? "Japanese Language Proficiency Test Level N5" : "日本語能力試験 N5", 
-            issuer: "The Japan Foundation", 
-            date: "01/2017 - Present", 
-            color: "from-rose-500/20 to-red-500/20" 
+        applyScale(scale > 1.1 ? 1 : 2.2);
+      }}
+      onTouchStart={(e) => {
+        if (e.touches.length === 2) {
+          e.stopPropagation();
+          pinchRef.current = {
+            active: true,
+            startDist: getTouchDist(e.touches),
+            startScale: scale,
+          };
+        } else if (e.touches.length === 1 && scale > 1.02) {
+          e.stopPropagation();
+          dragRef.current = {
+            active: true,
+            startX: e.touches[0].clientX,
+            startY: e.touches[0].clientY,
+            originX: offset.x,
+            originY: offset.y,
+          };
         }
-    ];
-
-    // Awards Gallery Images Data (with dynamic translation support)
-    const galleryItems = [
-        { 
-            src: "/Scholarship.jpeg", 
-            title: lang === "en" ? "Highest GPA Scholarship (Mikroskil)" : "最高GPA奨学金（ミクロスキル大学）", 
-            issuer: "Mikroskil University",
-            color: "from-amber-500/20 to-yellow-500/20" 
-        },
-        { 
-            src: "/Web Programming Winner.jpeg", 
-            title: lang === "en" ? "Best Champion Web Programming" : "ウェブプログラミング最優秀賞", 
-            issuer: "Methodist University",
-            color: "from-blue-500/20 to-indigo-500/20" 
-        },
-        { 
-            src: "/Mobile Application Competition.jpeg", 
-            title: lang === "en" ? "Mobile App Competition Finalist" : "モバイルアプリコンペティションファイナリスト", 
-            issuer: "Mikroskil University",
-            color: "from-purple-500/20 to-pink-500/20" 
-        },
-        { 
-            src: "/JLPT N4.jpeg", 
-            title: lang === "en" ? "JLPT N4 Proficiency Certificate" : "日本語能力試験 N4 合格証明書", 
-            issuer: "The Japan Foundation",
-            color: "from-rose-500/20 to-red-500/20" 
-        },
-        { 
-            src: "/JLPT N5.jpeg", 
-            title: lang === "en" ? "JLPT N5 Proficiency Certificate" : "日本語能力試験 N5 合格証明書", 
-            issuer: "The Japan Foundation",
-            color: "from-emerald-500/20 to-teal-500/20" 
+      }}
+      onTouchMove={(e) => {
+        if (pinchRef.current.active && e.touches.length === 2) {
+          e.stopPropagation();
+          const dist = getTouchDist(e.touches);
+          const ratio = dist / (pinchRef.current.startDist || 1);
+          applyScale(pinchRef.current.startScale * ratio);
+        } else if (dragRef.current.active && e.touches.length === 1 && scale > 1.02) {
+          e.stopPropagation();
+          const dx = e.touches[0].clientX - dragRef.current.startX;
+          const dy = e.touches[0].clientY - dragRef.current.startY;
+          setOffset({
+            x: dragRef.current.originX + dx,
+            y: dragRef.current.originY + dy,
+          });
         }
-    ];
+      }}
+      onTouchEnd={() => {
+        pinchRef.current.active = false;
+        dragRef.current.active = false;
+      }}
+      onMouseDown={(e) => {
+        if (scale <= 1.02) return;
+        e.stopPropagation();
+        dragRef.current = {
+          active: true,
+          startX: e.clientX,
+          startY: e.clientY,
+          originX: offset.x,
+          originY: offset.y,
+        };
+      }}
+      onMouseMove={(e) => {
+        if (!dragRef.current.active || scale <= 1.02) return;
+        e.stopPropagation();
+        const dx = e.clientX - dragRef.current.startX;
+        const dy = e.clientY - dragRef.current.startY;
+        setOffset({
+          x: dragRef.current.originX + dx,
+          y: dragRef.current.originY + dy,
+        });
+      }}
+      onMouseUp={() => {
+        dragRef.current.active = false;
+      }}
+      onMouseLeave={() => {
+        dragRef.current.active = false;
+      }}
+      style={{ touchAction: scale > 1.02 ? "none" : "pan-x" }}
+      className={`relative w-full rounded-[1.5rem] lg:rounded-[2rem] overflow-hidden border border-white/15 shadow-[0_25px_70px_rgba(0,0,0,0.85)] bg-neutral-900/75 p-2.5 sm:p-3.5 flex items-center justify-center glass-panel ${
+        isPortrait ? "h-[60vh] sm:h-[66vh]" : "h-[46vh] sm:h-[58vh]"
+      } ${scale > 1.02 ? "cursor-grab active:cursor-grabbing" : ""}`}
+    >
+      {/* Per-frame Zoom Controls (+ / -) */}
+      <div
+        onMouseDown={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+        className="absolute top-3 right-3 z-20 flex items-center gap-1 bg-neutral-950/80 backdrop-blur-md border border-white/15 rounded-full p-1 shadow-lg"
+      >
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!isCurrent) {
+              onSelectSlide();
+              return;
+            }
+            applyScale(scale - 0.5);
+          }}
+          disabled={scale <= 1.02}
+          className="p-1.5 rounded-full text-neutral-200 hover:bg-white/15 disabled:opacity-35 disabled:hover:bg-transparent transition cursor-pointer"
+          aria-label="Zoom Out"
+          title="Zoom Out"
+        >
+          <ZoomOut size={15} />
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            applyScale(1);
+          }}
+          className="text-[10px] font-mono text-neutral-300 px-1 min-w-[34px] text-center hover:text-white cursor-pointer"
+          title="Reset Zoom"
+        >
+          {scale.toFixed(1)}x
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!isCurrent) {
+              onSelectSlide();
+              return;
+            }
+            applyScale(scale + 0.5);
+          }}
+          disabled={scale >= 3.5}
+          className="p-1.5 rounded-full text-neutral-200 hover:bg-white/15 disabled:opacity-35 transition cursor-pointer"
+          aria-label="Zoom In"
+          title="Zoom In"
+        >
+          <ZoomIn size={15} />
+        </button>
+      </div>
 
-    // Skills data
-    const skills = [
-        { name: ".NET C# (ASPX, ASP, MVC, ADO.NET, .NET Core)", level: 90, type: "Advanced" },
-        { name: "SQL (SQL Server)", level: 90, type: "Advanced" },
-        { name: "Razor Pages", level: 85, type: "Advanced" },
-        { name: "JavaScript", level: 70, type: "Intermediate" },
-        { name: "Ajax", level: 75, type: "Intermediate" },
-        { name: "AI Integration (Local AI, Llama)", level: 75, type: "Intermediate" },
-        { name: "Kafka (Microservices)", level: 55, type: "Basic" }
-    ];
+      <img
+        src={src}
+        alt={alt}
+        draggable={false}
+        style={{
+          transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
+          transition: dragRef.current.active || pinchRef.current.active
+            ? "none"
+            : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+        className="max-w-full max-h-full object-contain rounded-xl lg:rounded-2xl shadow-lg border border-white/5 select-none will-change-transform"
+      />
+    </div>
+  );
+}
 
-    return (
-        <section className="h-full w-full bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 overflow-hidden relative">
-            <style>{`
-                /* Premium apple-style cubic-bezier transitions for Swiper sliding */
-                .swiper-wrapper {
-                    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
-                }
-                
-                /* Advanced Keyframe Animations */
-                .animate-fade-in-up {
-                    opacity: 0;
-                    animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-                }
-                .animate-scale-up {
-                    opacity: 0;
-                    animation: scaleUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-                }
-                .animate-fade-in-left {
-                    opacity: 0;
-                    animation: fadeInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-                }
-                .animate-fade-in-right {
-                    opacity: 0;
-                    animation: fadeInRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-                }
-                
-                @keyframes fadeInUp {
-                    from { opacity: 0; transform: translateY(30px); }
-                    to { opacity: 1; transform: translateY(0); }
-                }
-                @keyframes scaleUp {
-                    from { opacity: 0; transform: scale(0.94); }
-                    to { opacity: 1; transform: scale(1); }
-                }
-                @keyframes fadeInLeft {
-                    from { opacity: 0; transform: translateX(-40px); }
-                    to { opacity: 1; transform: translateX(0); }
-                }
-                @keyframes fadeInRight {
-                    from { opacity: 0; transform: translateX(40px); }
-                    to { opacity: 1; transform: translateX(0); }
-                }
+export default function HeroSlider({ data }: { data: PortfolioData }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const dialWheelRef = useRef<HTMLDivElement>(null);
+  const dialTicksRef = useRef<HTMLDivElement>(null);
+  const wheelCooldownRef = useRef(0);
+  const prevRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
 
-                /* Custom Premium Swiper Bullet styles */
-                .swiper-pagination-bullet {
-                    background: rgba(255, 255, 255, 0.3) !important;
-                    width: 12px !important;
-                    height: 12px !important;
-                    transition: all 0.4s ease;
-                }
-                .swiper-pagination-bullet-active {
-                    background: #3b82f6 !important;
-                    width: 32px !important;
-                    border-radius: 6px !important;
-                }
-            `}</style>
-            
-            {/* FLOATING PREMIUM LANGUAGE SWITCHER (EN | JP - Repositioned cleanly for mobile) */}
-            <div 
-                className="absolute top-4 lg:top-6 right-4 lg:right-20 z-20 flex items-center gap-1 bg-white/5 border border-white/10 rounded-full p-1.5 backdrop-blur-md shadow-2xl animate-fade-in-up"
-                style={{ animationDelay: "150ms" }}
-            >
-                <button 
-                    onClick={() => setLang("en")}
-                    className={`px-2.5 py-0.5 lg:px-3 lg:py-1 rounded-full text-[10px] lg:text-xs font-black tracking-wider transition-all duration-300 active:scale-95 ${
-                        lang === "en" 
-                            ? "bg-blue-600 text-white shadow-md" 
-                            : "text-neutral-400 hover:text-white"
-                    }`}
+  // Smooth GPU-accelerated cursor parallax via CSS variables (no React re-renders)
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (window.matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let rafId = 0;
+
+    const animate = () => {
+      currentX += (targetX - currentX) * 0.08;
+      currentY += (targetY - currentY) * 0.08;
+      el.style.setProperty("--mx", currentX.toFixed(4));
+      el.style.setProperty("--my", currentY.toFixed(4));
+
+      if (Math.abs(targetX - currentX) > 0.001 || Math.abs(targetY - currentY) > 0.001) {
+        rafId = requestAnimationFrame(animate);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const handleMove = (e: MouseEvent) => {
+      const rect = el.getBoundingClientRect();
+      targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      if (!rafId) rafId = requestAnimationFrame(animate);
+    };
+
+    const handleLeave = () => {
+      targetX = 0;
+      targetY = 0;
+      if (!rafId) rafId = requestAnimationFrame(animate);
+    };
+
+    el.addEventListener("mousemove", handleMove, { passive: true });
+    el.addEventListener("mouseleave", handleLeave, { passive: true });
+
+    return () => {
+      el.removeEventListener("mousemove", handleMove);
+      el.removeEventListener("mouseleave", handleLeave);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+  const [swiper, setSwiper] = useState<any>(null);
+  /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+  const [gallerySwiper, setGallerySwiper] = useState<any>(null);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [activeCompanyId, setActiveCompanyId] = useState<string>(
+    data.workHistory.companies[0]?.id ?? ""
+  );
+  const [selectedGalleryIndex, setSelectedGalleryIndex] = useState<number | null>(
+    null
+  );
+  const [shutterKey, setShutterKey] = useState(0);
+  const [showShutterEffect, setShowShutterEffect] = useState(false);
+  const [lang, setLang] = useState<"en" | "jp">("en");
+
+  // Close lightbox on Escape key
+  useEffect(() => {
+    if (selectedGalleryIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedGalleryIndex(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedGalleryIndex]);
+
+  const openGalleryWithShutter = (index: number) => {
+    setShutterKey((k) => k + 1);
+    setShowShutterEffect(true);
+
+    // Reveal the photo right as the eyelids meet in the middle
+    window.setTimeout(() => {
+      setSelectedGalleryIndex(index);
+    }, 240);
+
+    window.setTimeout(() => {
+      setShowShutterEffect(false);
+    }, 680);
+  };
+
+  const selectedGalleryItem =
+    selectedGalleryIndex !== null
+      ? data.gallery.items[selectedGalleryIndex] ?? null
+      : null;
+
+  const activeCompany =
+    data.workHistory.companies.find((c) => c.id === activeCompanyId) ??
+    data.workHistory.companies[0];
+
+  const ui = UI_LABELS[lang];
+  const { profile, workHistory, education, certificates, skills, languages, creed, gallery } =
+    data;
+
+  return (
+    <section
+      ref={sectionRef}
+      className="h-full w-full rounded-[inherit] isolate bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 overflow-hidden relative"
+    >
+      <style>{`
+        .parallax-orb-slow {
+          transform: translate3d(calc(var(--mx, 0) * 28px), calc(var(--my, 0) * 22px), 0);
+          will-change: transform;
+        }
+        .parallax-orb-fast {
+          transform: translate3d(calc(var(--mx, 0) * -22px), calc(var(--my, 0) * -18px), 0);
+          will-change: transform;
+        }
+        .parallax-tilt {
+          transform: perspective(1000px)
+            rotateY(calc(var(--mx, 0) * 3.5deg))
+            rotateX(calc(var(--my, 0) * -3.5deg))
+            translate3d(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -6px), 0);
+          will-change: transform;
+        }
+        .camera-dial-viewport {
+          perspective: 680px;
+          -webkit-mask-image: linear-gradient(
+            to right,
+            transparent 0%,
+            black 18%,
+            black 82%,
+            transparent 100%
+          );
+          mask-image: linear-gradient(
+            to right,
+            transparent 0%,
+            black 18%,
+            black 82%,
+            transparent 100%
+          );
+        }
+        .camera-dial-wheel {
+          --dial-radius: 170px;
+          transform-style: preserve-3d;
+          will-change: transform;
+        }
+        @media (min-width: 640px) {
+          .camera-dial-wheel {
+            --dial-radius: 235px;
+          }
+        }
+        .camera-dial-housing {
+          background:
+            radial-gradient(ellipse 60% 100% at 50% 0%, rgba(255, 255, 255, 0.09), transparent 65%),
+            linear-gradient(180deg, rgba(24, 24, 27, 0.92) 0%, rgba(9, 9, 11, 0.96) 100%);
+          box-shadow:
+            0 24px 60px rgba(0, 0, 0, 0.85),
+            0 6px 18px rgba(0, 0, 0, 0.65),
+            inset 0 1.5px 0 rgba(255, 255, 255, 0.2),
+            inset 0 -8px 18px rgba(0, 0, 0, 0.75);
+        }
+        .camera-dial-ticks {
+          background-image:
+            repeating-linear-gradient(
+              to right,
+              rgba(255, 255, 255, 0.45) 0px,
+              rgba(255, 255, 255, 0.45) 1.5px,
+              transparent 1.5px,
+              transparent 48px
+            ),
+            repeating-linear-gradient(
+              to right,
+              rgba(255, 255, 255, 0.18) 0px,
+              rgba(255, 255, 255, 0.18) 1px,
+              transparent 1px,
+              transparent 12px
+            );
+          transition: background-position 700ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (hover: none), (prefers-reduced-motion: reduce) {
+          .parallax-orb-slow,
+          .parallax-orb-fast,
+          .parallax-tilt {
+            transform: none !important;
+          }
+        }
+        @keyframes blinkTop {
+          0% { transform: translateY(-105%); }
+          36% { transform: translateY(0%); }
+          48% { transform: translateY(0%); }
+          100% { transform: translateY(-105%); }
+        }
+        @keyframes blinkBottom {
+          0% { transform: translateY(105%); }
+          36% { transform: translateY(0%); }
+          48% { transform: translateY(0%); }
+          100% { transform: translateY(105%); }
+        }
+        @keyframes viewfinderSnap {
+          0% { opacity: 0; transform: scale(0.97); }
+          100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-blink-top {
+          animation: blinkTop 660ms cubic-bezier(0.45, 0, 0.25, 1) forwards;
+        }
+        .animate-blink-bottom {
+          animation: blinkBottom 660ms cubic-bezier(0.45, 0, 0.25, 1) forwards;
+        }
+        .animate-viewfinder-snap {
+          animation: viewfinderSnap 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .swiper-wrapper {
+          transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+        .animate-fade-in-up {
+          opacity: 0;
+          animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-scale-up {
+          opacity: 0;
+          animation: scaleUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-fade-in-left {
+          opacity: 0;
+          animation: fadeInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-fade-in-right {
+          opacity: 0;
+          animation: fadeInRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(30px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scaleUp {
+          from { opacity: 0; transform: scale(0.94); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes fadeInLeft {
+          from { opacity: 0; transform: translateX(-40px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeInRight {
+          from { opacity: 0; transform: translateX(40px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        .swiper-pagination-bullet {
+          background: rgba(255, 255, 255, 0.3) !important;
+          width: 12px !important;
+          height: 12px !important;
+          transition: all 0.4s ease;
+        }
+        .swiper-pagination-bullet-active {
+          background: #3b82f6 !important;
+          width: 32px !important;
+          border-radius: 6px !important;
+        }
+      `}</style>
+
+      <div className="w-full h-full relative overflow-hidden lg:rounded-[2.5rem] lg:[clip-path:inset(0_round_2.5rem)]">
+        {/* Custom Navigation Buttons — hidden until edge hover */}
+        <div
+          className={`hidden sm:flex items-center justify-start pl-4 absolute z-20 top-1/2 -translate-y-1/2 left-0 w-24 h-48 group/nav-left transition-opacity duration-300 ${
+            activeSlideIndex === 0 ? "pointer-events-none opacity-0" : ""
+          }`}
+        >
+          <button
+            ref={prevRef}
+            className="opacity-0 -translate-x-2 group-hover/nav-left:opacity-100 group-hover/nav-left:translate-x-0 focus-visible:opacity-100 focus-visible:translate-x-0 bg-neutral-900/70 hover:bg-white/15 text-white rounded-full p-4 shadow-xl transition-all duration-300 border border-white/10 backdrop-blur-md hover:scale-105 active:scale-95 cursor-pointer"
+            aria-label="Previous Slide"
+          >
+            <ChevronLeft size={32} className="transition-transform" />
+          </button>
+        </div>
+
+        <div
+          className={`hidden sm:flex items-center justify-end pr-4 absolute z-20 top-1/2 -translate-y-1/2 right-0 w-24 h-48 group/nav-right transition-opacity duration-300 ${
+            activeSlideIndex === 4 ? "pointer-events-none opacity-0" : ""
+          }`}
+        >
+          <button
+            ref={nextRef}
+            className="opacity-0 translate-x-2 group-hover/nav-right:opacity-100 group-hover/nav-right:translate-x-0 focus-visible:opacity-100 focus-visible:translate-x-0 bg-neutral-900/70 hover:bg-white/15 text-white rounded-full p-4 shadow-xl transition-all duration-300 border border-white/10 backdrop-blur-md hover:scale-105 active:scale-95 cursor-pointer"
+            aria-label="Next Slide"
+          >
+            <ChevronRight size={32} className="transition-transform" />
+          </button>
+        </div>
+
+        <Swiper
+          spaceBetween={0}
+          slidesPerView={1}
+          centeredSlides
+          loop={false}
+          speed={900}
+          parallax={true}
+          effect="creative"
+          creativeEffect={{
+            limitProgress: 2,
+            perspective: true,
+            prev: {
+              translate: ["-40%", 0, -280],
+              rotate: [0, 18, 0],
+              scale: 0.86,
+              opacity: 0,
+              shadow: false,
+            },
+            next: {
+              translate: ["100%", 0, -180],
+              rotate: [0, -18, 0],
+              scale: 0.9,
+              opacity: 0,
+              shadow: false,
+            },
+          }}
+          pagination={false}
+          navigation={{
+            prevEl: prevRef.current,
+            nextEl: nextRef.current,
+          }}
+          keyboard={{ enabled: true }}
+          modules={[Navigation, Keyboard, Parallax, EffectCreative]}
+          className="h-full w-full"
+          onSwiper={(s) => setSwiper(s)}
+          onInit={(swiperInstance) => {
+            setSwiper(swiperInstance);
+            // @ts-expect-error swiper navigation elements are readonly or optional in typings
+            swiperInstance.params.navigation.prevEl = prevRef.current;
+            // @ts-expect-error swiper navigation elements are readonly or optional in typings
+            swiperInstance.params.navigation.nextEl = nextRef.current;
+            swiperInstance.navigation.init();
+            swiperInstance.navigation.update();
+          }}
+          onTouchStart={() => {
+            if (dialWheelRef.current) {
+              dialWheelRef.current.style.transitionDuration = "0ms";
+            }
+            if (dialTicksRef.current) {
+              dialTicksRef.current.style.transitionDuration = "0ms";
+            }
+          }}
+          onTouchEnd={() => {
+            if (dialWheelRef.current) {
+              dialWheelRef.current.style.transitionDuration = "";
+            }
+            if (dialTicksRef.current) {
+              dialTicksRef.current.style.transitionDuration = "";
+            }
+          }}
+          onProgress={(_swiperInstance, progress) => {
+            const clamped = Math.max(0, Math.min(1, progress));
+            if (dialWheelRef.current) {
+              const angle = -(clamped * 4 * 34);
+              dialWheelRef.current.style.transform = `translateZ(calc(var(--dial-radius) * -1)) rotateY(${angle}deg)`;
+            }
+            if (dialTicksRef.current) {
+              dialTicksRef.current.style.backgroundPositionX = `${-(clamped * 4 * 96)}px`;
+            }
+          }}
+          onSlideChange={(swiperInstance) => {
+            setActiveSlideIndex(swiperInstance.activeIndex);
+            if (dialWheelRef.current) {
+              const angle = -(swiperInstance.activeIndex * 34);
+              dialWheelRef.current.style.transform = `translateZ(calc(var(--dial-radius) * -1)) rotateY(${angle}deg)`;
+            }
+            if (dialTicksRef.current) {
+              dialTicksRef.current.style.backgroundPositionX = `${-(swiperInstance.activeIndex * 96)}px`;
+            }
+          }}
+        >
+          {/* SLIDE PARALLAX MONOCHROME SKETCH CITYSCAPE BACKGROUND LAYER */}
+          <div
+            slot="container-start"
+            data-swiper-parallax="-20%"
+            className="pointer-events-none absolute inset-0 w-[132%] h-full overflow-hidden -z-0"
+          >
+            <div
+              className="absolute inset-0 translate-y-[11%] bg-cover bg-bottom bg-no-repeat opacity-15"
+              style={{
+                backgroundImage: "url('/city-bg.jpg?v=3')",
+                WebkitMaskImage:
+                  "linear-gradient(to bottom, transparent 45%, black 78%, rgba(0,0,0,0.45) 100%)",
+                maskImage:
+                  "linear-gradient(to bottom, transparent 45%, black 78%, rgba(0,0,0,0.45) 100%)",
+              }}
+            />
+            {/* Very light top/bottom gradient so UI stays legible without hiding the skyline sketch */}
+            <div className="absolute inset-0 bg-gradient-to-b from-neutral-950/20 via-transparent to-neutral-950/25" />
+          </div>
+
+          {/* SLIDE 1: HOME & ABOUT */}
+          <SwiperSlide>
+            <div className="text-white pt-20 pb-36 lg:pb-28 xl:pb-32 px-5 sm:p-10 lg:p-14 xl:p-16 flex flex-col lg:flex-row gap-6 sm:gap-10 lg:gap-14 xl:gap-20 items-center justify-start lg:justify-center h-full w-full scroll-container custom-scrollbar">
+              {/* Left: Avatar Card */}
+              <div
+                data-swiper-parallax="-200"
+                data-swiper-parallax-scale="0.92"
+                className="flex-shrink-0"
+              >
+                <div
+                  className="parallax-tilt avatar-card w-[200px] h-[200px] sm:w-[240px] sm:h-[240px] lg:w-[380px] lg:h-[380px] xl:w-[440px] xl:h-[440px] bg-white/5 rounded-[1.8rem] lg:rounded-[2.5rem] p-3 lg:p-4 border border-white/10 shadow-2xl relative group animate-scale-up"
+                  style={{ animationDelay: "150ms" }}
                 >
-                    EN
-                </button>
-                <button 
-                    onClick={() => setLang("jp")}
-                    className={`px-2.5 py-0.5 lg:px-3 lg:py-1 rounded-full text-[10px] lg:text-xs font-black tracking-wider transition-all duration-300 active:scale-95 ${
-                        lang === "jp" 
-                            ? "bg-indigo-600 text-white shadow-md" 
-                            : "text-neutral-400 hover:text-white"
-                    }`}
-                >
-                    JP
-                </button>
-            </div>
-
-            <div className="w-full h-full relative">
-                {/* Custom Navigation Buttons - Hidden on tiny mobile viewports to prevent clutter */}
-                <button
-                    ref={prevRef}
-                    className="absolute z-10 top-1/2 -translate-y-1/2 left-6 bg-white/5 hover:bg-white/15 text-white rounded-full p-4 shadow-xl transition-all duration-300 border border-white/10 backdrop-blur-md group hover:scale-105 active:scale-95 hidden sm:block"
-                    aria-label="Previous Slide"
-                >
-                    <ChevronLeft size={32} className="group-hover:scale-110 transition-transform" />
-                </button>
-                <button
-                    ref={nextRef}
-                    className="absolute z-10 top-1/2 -translate-y-1/2 right-6 bg-white/5 hover:bg-white/15 text-white rounded-full p-4 shadow-xl transition-all duration-300 border border-white/10 backdrop-blur-md group hover:scale-105 active:scale-95 hidden sm:block"
-                    aria-label="Next Slide"
-                >
-                    <ChevronRight size={32} className="group-hover:scale-110 transition-transform" />
-                </button>
-
-                <Swiper
-                    spaceBetween={30}
-                    slidesPerView={1}
-                    centeredSlides
-                    loop={false}
-                    speed={850} // Apple-style cinematic smooth sliding duration
-                    pagination={false}
-                    navigation={{
-                        prevEl: prevRef.current,
-                        nextEl: nextRef.current,
-                    }}
-                    keyboard={{ enabled: true }}
-                    modules={[Navigation, Keyboard]}
-                    className="h-full w-full" 
-                    onSwiper={(s) => setSwiper(s)}
-                    onInit={(swiperInstance) => {
-                        setSwiper(swiperInstance);
-                        // @ts-expect-error swiper navigation elements are readonly or optional in typings
-                        swiperInstance.params.navigation.prevEl = prevRef.current;
-                        // @ts-expect-error swiper navigation elements are readonly or optional in typings
-                        swiperInstance.params.navigation.nextEl = nextRef.current;
-                        swiperInstance.navigation.init();
-                        swiperInstance.navigation.update();
-                    }}
-                    onSlideChange={(swiperInstance) => setActiveSlideIndex(swiperInstance.activeIndex)}
-                >
-                    {/* SLIDE 1: HOME & ABOUT */}
-                    <SwiperSlide>
-                        <div className="text-white pt-20 pb-36 lg:pb-28 xl:pb-32 px-5 sm:p-10 lg:p-14 xl:p-16 flex flex-col lg:flex-row gap-6 sm:gap-10 lg:gap-14 xl:gap-20 items-center justify-start lg:justify-center h-full w-full scroll-container custom-scrollbar">
-                            {/* Left: Avatar Card (Highly responsive sizing) */}
-                            <div 
-                                className="avatar-card w-[200px] h-[200px] sm:w-[240px] sm:h-[240px] lg:w-[380px] lg:h-[380px] xl:w-[440px] xl:h-[440px] flex-shrink-0 bg-white/5 rounded-[1.8rem] lg:rounded-[2.5rem] p-3 lg:p-4 border border-white/10 shadow-2xl relative group animate-scale-up"
-                                style={{ animationDelay: "150ms" }}
-                            >
-                                <div className="absolute top-4 left-4 lg:top-8 lg:left-8 z-10 bg-green-500/90 backdrop-blur-md text-white text-[10px] lg:text-sm font-semibold px-2.5 py-1 lg:px-4 lg:py-1.5 rounded-full animate-pulse border border-green-400/30 shadow-md">
-                                    {t[lang].available}
-                                </div>
-                                <div className="w-full h-full rounded-[1.2rem] lg:rounded-[1.8rem] overflow-hidden relative">
-                                    <img
-                                        src="/profile.jpeg"
-                                        alt="David Steven"
-                                        className="w-full h-full object-cover scale-100 group-hover:scale-105 transition-transform duration-500"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300" />
-                                </div>
-                            </div>
-                            
-                            {/* Right: Intro Details */}
-                            <div className="slide-in-right flex-1 max-w-3xl text-left flex flex-col justify-center h-auto lg:h-full py-2">
-                                <span 
-                                    className="text-blue-400 font-mono text-xs sm:text-base tracking-widest font-semibold uppercase block mb-1 animate-fade-in-up"
-                                    style={{ animationDelay: "100ms" }}
-                                >
-                                    {t[lang].welcome}
-                                </span>
-                                <h1 
-                                    className="slide-title text-3xl sm:text-5xl lg:text-7xl font-extrabold tracking-tight mb-1 lg:mb-2 font-sans bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 text-transparent bg-clip-text animate-fade-in-up animate-pulse-once"
-                                    style={{ animationDelay: "200ms" }}
-                                >
-                                    {t[lang].title}
-                                </h1>
-                                <p 
-                                    className="slide-subtitle text-base sm:text-xl lg:text-2xl text-neutral-400 mb-4 lg:mb-5 font-mono font-medium flex items-center gap-2 lg:gap-3 animate-fade-in-up"
-                                    style={{ animationDelay: "300ms" }}
-                                >
-                                    <span className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 bg-blue-500 rounded-full animate-ping" />
-                                    {t[lang].role}
-                                </p>
-                                
-                                <div 
-                                    className="bio-card glass-panel rounded-[1.5rem] lg:rounded-[2rem] p-5 sm:p-6 lg:p-8 mb-5 lg:mb-6 border border-white/10 shadow-xl relative overflow-hidden transition-all duration-300 hover:scale-[1.01] hover:border-white/20 flex flex-col justify-center animate-fade-in-up"
-                                    style={{ animationDelay: "450ms" }}
-                                >
-                                    <p className="text-sm sm:text-base lg:text-lg xl:text-xl text-neutral-200 leading-relaxed font-sans mb-4 lg:mb-6">
-                                        {t[lang].bio}
-                                    </p>
-                                    
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-base xl:text-lg text-neutral-300 border-t border-white/5 pt-4 lg:pt-6">
-                                        <a href="tel:+6287770178512" className="flex items-center gap-2.5 hover:text-blue-400 transition-colors w-fit">
-                                            <Phone size={18} className="text-blue-400 flex-shrink-0" />
-                                            <span>+62 8777 0178 512</span>
-                                        </a>
-                                        <a href="mailto:stev3ndavid@gmail.com" className="flex items-center gap-2.5 hover:text-indigo-400 transition-colors w-fit">
-                                            <Mail size={18} className="text-indigo-400 flex-shrink-0" />
-                                            <span>stev3ndavid@gmail.com</span>
-                                        </a>
-                                        <div className="flex items-center gap-2.5">
-                                            <MapPin size={18} className="text-rose-400 flex-shrink-0" />
-                                            <span>{lang === "en" ? "Jakarta, Indonesia" : "インドネシア、ジャカルタ"}</span>
-                                        </div>
-                                        <div className="flex items-center gap-2.5">
-                                            <Calendar size={18} className="text-purple-400 flex-shrink-0" />
-                                            <span>{lang === "en" ? "19 July 2000 (25 y.o.)" : "2000年7月19日（25歳）"}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                {/* Social / Link Icons & PDF Downloads */}
-                                <div 
-                                    className="bio-actions flex flex-col sm:flex-row gap-4 items-center justify-between mt-1 animate-fade-in-up"
-                                    style={{ animationDelay: "600ms" }}
-                                >
-                                    <div className="flex gap-4 items-center justify-center w-full sm:w-auto">
-                                        <a
-                                            href="mailto:stev3ndavid@gmail.com"
-                                            className="text-neutral-400 hover:text-white transition-all bg-white/5 hover:bg-blue-500/20 p-3 lg:p-4 rounded-full border border-white/10 hover:border-blue-500/30 hover:-translate-y-1 shadow-md"
-                                            aria-label="Email"
-                                        >
-                                            <Mail size={22} />
-                                        </a>
-                                        <a
-                                            href="https://www.linkedin.com/in/stev3ndavid/"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-neutral-400 hover:text-white transition-all bg-white/5 hover:bg-indigo-500/20 p-3 lg:p-4 rounded-full border border-white/10 hover:border-indigo-500/30 hover:-translate-y-1 shadow-md"
-                                            aria-label="LinkedIn"
-                                        >
-                                            <Linkedin size={22} />
-                                        </a>
-                                        <a
-                                            href="https://www.instagram.com/hidavids_"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-neutral-400 hover:text-white transition-all bg-white/5 hover:bg-pink-500/20 p-3 lg:p-4 rounded-full border border-white/10 hover:border-pink-500/30 hover:-translate-y-1 shadow-md"
-                                            aria-label="Instagram"
-                                        >
-                                            <Instagram size={22} />
-                                        </a>
-                                    </div>
-
-                                    {/* Glowing Download PDF Buttons (Responsive full width on mobile) */}
-                                    <div className="flex flex-col sm:flex-row gap-2 items-center w-full sm:w-auto">
-                                        <a
-                                            href="/David Steven - CV.pdf"
-                                            download="David Steven - CV.pdf"
-                                            className="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-[10px] lg:text-xs xl:text-sm px-3 py-2 lg:px-4 lg:py-2.5 rounded-xl lg:rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 border border-blue-400/20 group hover:shadow-blue-500/10 w-full sm:w-auto justify-center"
-                                        >
-                                            <Download size={15} className="group-hover:translate-y-0.5 transition-transform" />
-                                            <span className="whitespace-nowrap">{t[lang].downloadCv}</span>
-                                        </a>
-                                        <a
-                                            href="/履歴書_David Steven.pdf"
-                                            download="David Steven - Rirekisho V2.pdf"
-                                            className="flex items-center gap-1.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold text-[10px] lg:text-xs xl:text-sm px-3 py-2 lg:px-4 lg:py-2.5 rounded-xl lg:rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 border border-purple-400/20 group hover:shadow-purple-500/10 w-full sm:w-auto justify-center"
-                                        >
-                                            <Download size={15} className="group-hover:translate-y-0.5 transition-transform" />
-                                            <span className="whitespace-nowrap">{t[lang].downloadRir}</span>
-                                        </a>
-                                        <a
-                                            href="/職務経歴書_David Steven.pdf"
-                                            download="職務経歴書_David Steven.pdf"
-                                            className="flex items-center gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-[10px] lg:text-xs xl:text-sm px-3 py-2 lg:px-4 lg:py-2.5 rounded-xl lg:rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 border border-emerald-400/20 group hover:shadow-emerald-500/10 w-full sm:w-auto justify-center"
-                                        >
-                                            <Download size={15} className="group-hover:translate-y-0.5 transition-transform" />
-                                            <span className="whitespace-nowrap">{t[lang].downloadSho}</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </SwiperSlide>
-
-                    {/* SLIDE 2: WORK EXPERIENCE */}
-                    <SwiperSlide>
-                        <div className="text-white pt-20 pb-36 lg:pb-28 xl:pb-32 px-5 sm:p-10 lg:p-14 flex flex-col lg:flex-row gap-6 sm:gap-10 lg:gap-14 xl:gap-16 items-stretch justify-start lg:justify-center h-full w-full scroll-container custom-scrollbar">
-                            {/* Left Side: Navigation Tabs (Responsive layout: flex-row with scrollbar on mobile) */}
-                            <div className="company-sidebar w-full lg:w-[380px] flex flex-col gap-4 sm:gap-6 lg:gap-8 justify-start lg:justify-center lg:h-full py-2 flex-shrink-0">
-                                <div className={`flex flex-col gap-2 ${activeSlideIndex === 1 ? 'animate-fade-in-left' : 'opacity-0'}`}>
-                                    <div className="flex items-center gap-2.5">
-                                        <Briefcase className="text-blue-400 flex-shrink-0 w-[26px] h-[26px] sm:w-[30px] sm:h-[30px]" />
-                                        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-sans">
-                                            {t[lang].workHistory}
-                                        </h2>
-                                    </div>
-                                    <p className="text-xs sm:text-sm lg:text-base text-neutral-400 leading-relaxed hidden sm:block">
-                                        {t[lang].workSub}
-                                    </p>
-                                </div>
-                                
-                                {/* Company Tabs (Horizontal sliding on mobile, vertical stacked on desktop) */}
-                                <div className="flex flex-row lg:flex-col gap-3 overflow-x-auto lg:overflow-visible custom-scrollbar pb-2 lg:pb-0 flex-shrink-0 w-full">
-                                    {/* Praisindo Tab */}
-                                    <button
-                                        onClick={() => setActiveCompany("praisindo")}
-                                        className={`flex-shrink-0 min-w-[150px] lg:min-w-0 text-left p-4 lg:p-5 rounded-2xl lg:rounded-2.5xl border transition-all duration-300 flex items-center gap-3.5 group relative overflow-hidden active:scale-95 ${
-                                            activeSlideIndex === 1 ? 'animate-fade-in-left' : 'opacity-0'
-                                        } ${
-                                            activeCompany === "praisindo"
-                                                ? "bg-blue-600/15 border-blue-500/40 text-white shadow-lg"
-                                                : "bg-white/3 border-white/5 text-neutral-400 hover:bg-white/5 hover:border-white/10 hover:text-neutral-200"
-                                        }`}
-                                        style={{ animationDelay: "150ms" }}
-                                    >
-                                        <div className="w-9 h-9 lg:w-12 lg:h-12 rounded-lg lg:rounded-xl overflow-hidden bg-white p-1 flex-shrink-0 flex items-center justify-center shadow-inner">
-                                            <img src="/praisindo.png" alt="Praisindo" className="w-full h-full object-contain" />
-                                        </div>
-                                        <div>
-                                            <div className="text-[10px] font-mono text-blue-400 font-semibold uppercase tracking-wider">{t[lang].latest}</div>
-                                            <div className="font-semibold text-sm lg:text-base xl:text-lg">Praisindo Teknologi</div>
-                                        </div>
-                                    </button>
-
-                                    {/* BCA Tab */}
-                                    <button
-                                        onClick={() => setActiveCompany("bca")}
-                                        className={`flex-shrink-0 min-w-[150px] lg:min-w-0 text-left p-4 lg:p-5 rounded-2xl lg:rounded-2.5xl border transition-all duration-300 flex items-center gap-3.5 group relative overflow-hidden active:scale-95 ${
-                                            activeSlideIndex === 1 ? 'animate-fade-in-left' : 'opacity-0'
-                                        } ${
-                                            activeCompany === "bca"
-                                                ? "bg-indigo-600/15 border-indigo-500/40 text-white shadow-lg"
-                                                : "bg-white/3 border-white/5 text-neutral-400 hover:bg-white/5 hover:border-white/10 hover:text-neutral-200"
-                                        }`}
-                                        style={{ animationDelay: "250ms" }}
-                                    >
-                                        <div className="w-9 h-9 lg:w-12 lg:h-12 rounded-lg lg:rounded-xl overflow-hidden bg-white p-1 flex-shrink-0 flex items-center justify-center shadow-inner">
-                                            <img src="/bca.png" alt="BCA" className="w-full h-full object-contain" />
-                                        </div>
-                                        <div>
-                                            <div className="text-[10px] font-mono text-indigo-400 font-semibold uppercase tracking-wider">{t[lang].years}</div>
-                                            <div className="font-semibold text-sm lg:text-base xl:text-lg">Bank Central Asia</div>
-                                        </div>
-                                    </button>
-
-                                    {/* Olagafood Tab */}
-                                    <button
-                                        onClick={() => setActiveCompany("olagafood")}
-                                        className={`flex-shrink-0 min-w-[150px] lg:min-w-0 text-left p-4 lg:p-5 rounded-2xl lg:rounded-2.5xl border transition-all duration-300 flex items-center gap-3.5 group relative overflow-hidden active:scale-95 ${
-                                            activeSlideIndex === 1 ? 'animate-fade-in-left' : 'opacity-0'
-                                        } ${
-                                            activeCompany === "olagafood"
-                                                ? "bg-rose-600/15 border-rose-500/40 text-white shadow-lg"
-                                                : "bg-white/3 border-white/5 text-neutral-400 hover:bg-white/5 hover:border-white/10 hover:text-neutral-200"
-                                        }`}
-                                        style={{ animationDelay: "350ms" }}
-                                    >
-                                        <div className="w-9 h-9 lg:w-12 lg:h-12 rounded-lg lg:rounded-xl overflow-hidden bg-white p-1 flex-shrink-0 flex items-center justify-center shadow-inner">
-                                            <img src="/olagafood.jpeg" alt="Olagafood" className="w-full h-full object-contain" />
-                                        </div>
-                                        <div>
-                                            <div className="text-[10px] font-mono text-rose-400 font-semibold uppercase tracking-wider">{t[lang].admin}</div>
-                                            <div className="font-semibold text-sm lg:text-base xl:text-lg">Olagafood Industry</div>
-                                        </div>
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Right Side: Tab Panel Content */}
-                            <div 
-                                className={`flex-none lg:flex-1 glass-panel rounded-[1.8rem] lg:rounded-[2.5rem] p-5 sm:p-8 lg:p-10 border border-white/10 flex flex-col justify-between relative overflow-hidden h-auto lg:h-full ${
-                                    activeSlideIndex === 1 ? 'animate-scale-up' : 'opacity-0'
-                                }`}
-                                style={{ animationDelay: "200ms" }}
-                            >
-                                {/* Background glow decoration */}
-                                <div className="absolute -right-20 -top-20 w-52 h-52 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-                                
-                                {activeCompany === "praisindo" && (
-                                    <div className="flex flex-col justify-between gap-4 lg:gap-8 animate-scale-up">
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/5 pb-3">
-                                            <div>
-                                                <span className="bg-blue-500/20 text-blue-300 text-xs font-mono font-semibold px-3 py-1 rounded-full uppercase border border-blue-500/20">
-                                                    {t[lang].role}
-                                                </span>
-                                                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold mt-2.5">Praisindo Teknologi</h3>
-                                            </div>
-                                            <div className="text-left sm:text-right font-mono text-xs sm:text-base text-neutral-400">
-                                                <span>11/2024 - {lang === "en" ? "Present" : "現在"}</span>
-                                                <span className="block text-[10px] sm:text-xs text-green-400 font-semibold mt-0.5">{t[lang].activeDuty}</span>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex-1 flex flex-col justify-around gap-3.5 lg:gap-6 py-1.5">
-                                            <div>
-                                                <span className="text-[10px] lg:text-xs font-mono text-neutral-500 uppercase block mb-1 tracking-wider">{t[lang].devEnv}</span>
-                                                <p className="text-xs sm:text-sm lg:text-base text-neutral-300 bg-white/3 border border-white/5 rounded-xl p-3 leading-relaxed shadow-sm">
-                                                    {t[lang].praisindoEnv}
-                                                </p>
-                                            </div>
-
-                                            <div>
-                                                <span className="text-[10px] lg:text-xs font-mono text-neutral-500 uppercase block mb-1.5 tracking-wider">{t[lang].keyResp}</span>
-                                                <ul className="space-y-2 lg:space-y-3.5 text-xs sm:text-sm lg:text-base text-neutral-200">
-                                                    <li className="flex items-start gap-2.5">
-                                                        <CheckCircle2 size={16} className="text-blue-400 mt-0.5 flex-shrink-0" />
-                                                        <span>{t[lang].praisindoResp1}</span>
-                                                    </li>
-                                                    <li className="flex items-start gap-2.5">
-                                                        <CheckCircle2 size={16} className="text-blue-400 mt-0.5 flex-shrink-0" />
-                                                        <span>{t[lang].praisindoResp2}</span>
-                                                    </li>
-                                                    <li className="flex items-start gap-2.5">
-                                                        <Sparkles size={16} className="text-amber-400 mt-0.5 flex-shrink-0 animate-pulse" />
-                                                        <span>{t[lang].praisindoResp3}</span>
-                                                    </li>
-                                                    <li className="flex items-start gap-2.5">
-                                                        <CheckCircle2 size={16} className="text-blue-400 mt-0.5 flex-shrink-0" />
-                                                        <span>{t[lang].praisindoResp4}</span>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {activeCompany === "bca" && (
-                                    <div className="flex flex-col justify-between gap-4 animate-scale-up">
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/5 pb-3">
-                                            <div>
-                                                <span className="bg-indigo-500/20 text-indigo-300 text-xs font-mono font-semibold px-3 py-1 rounded-full uppercase border border-indigo-500/20">
-                                                    {t[lang].role}
-                                                </span>
-                                                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold mt-2.5">PT. Bank Central Asia, Tbk</h3>
-                                            </div>
-                                            <div className="text-left sm:text-right font-mono text-xs sm:text-base text-neutral-400">
-                                                <span>06/2022 - 11/2024</span>
-                                                <span className="block text-[10px] sm:text-xs text-neutral-500 mt-0.5">{lang === "en" ? "2 Years 5 Mos" : "2年5ヶ月"}</span>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex flex-col min-h-0">
-                                            <span className="text-[10px] lg:text-xs font-mono text-neutral-500 uppercase block mb-1.5 tracking-wider flex-shrink-0">{t[lang].projectsHeader} ({bcaExperience.length})</span>
-                                            
-                                            <div className="scroll-container custom-scrollbar pr-2 space-y-3 min-h-0 max-h-[350px] sm:max-h-[450px] lg:max-h-[500px] xl:max-h-[550px]">
-                                                {bcaExperience.map((item, index) => (
-                                                    <div 
-                                                        key={index} 
-                                                        className="bg-white/3 border border-white/5 hover:border-white/10 rounded-2xl p-3.5 transition-all duration-200 hover:bg-white/5"
-                                                    >
-                                                        <div className="flex items-center gap-2 mb-1">
-                                                            <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full" />
-                                                            <h4 className="text-xs sm:text-sm lg:text-base font-bold text-neutral-100">{item.title}</h4>
-                                                        </div>
-                                                        <p className="text-[11px] sm:text-xs lg:text-sm text-neutral-400 leading-relaxed pl-3.5">{item.desc}</p>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {activeCompany === "olagafood" && (
-                                    <div className="flex flex-col justify-between gap-4 lg:gap-6 animate-scale-up">
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/5 pb-3">
-                                            <div>
-                                                <span className="bg-rose-500/20 text-rose-300 text-xs font-mono font-semibold px-3 py-1 rounded-full uppercase border border-rose-500/20">
-                                                    {lang === "en" ? "Frontliner Admin" : "フロントライナー管理者"}
-                                                    </span>
-                                                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold mt-2.5">Olagafood Industry</h3>
-                                            </div>
-                                            <div className="text-left sm:text-right font-mono text-xs sm:text-base text-neutral-400">
-                                                <span>06/2021 - 02/2022</span>
-                                                <span className="block text-[10px] sm:text-xs text-neutral-500 mt-0.5">{lang === "en" ? "8 Mos" : "8ヶ月"}</span>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex-1 flex flex-col justify-center gap-4 lg:gap-6">
-                                            <span className="text-[10px] lg:text-xs font-mono text-neutral-500 uppercase block tracking-wider">{t[lang].keyResp}</span>
-                                            <ul className="space-y-3 lg:space-y-5 text-sm sm:text-base lg:text-lg text-neutral-200">
-                                                <li className="flex items-center gap-3.5">
-                                                    <CheckCircle2 size={20} className="text-rose-400 flex-shrink-0 animate-pulse" />
-                                                    <span>{t[lang].olagafoodResp1}</span>
-                                                </li>
-                                                <li className="flex items-center gap-3.5">
-                                                    <CheckCircle2 size={20} className="text-rose-400 flex-shrink-0 animate-pulse" />
-                                                    <span>{t[lang].olagafoodResp2}</span>
-                                                </li>
-                                                <li className="flex items-center gap-3.5">
-                                                    <CheckCircle2 size={20} className="text-rose-400 flex-shrink-0 animate-pulse" />
-                                                    <span>{t[lang].olagafoodResp3}</span>
-                                                </li>
-                                                <li className="flex items-center gap-3.5">
-                                                    <CheckCircle2 size={20} className="text-rose-400 flex-shrink-0 animate-pulse" />
-                                                    <span>{t[lang].olagafoodResp4}</span>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </SwiperSlide>
-
-                    {/* SLIDE 3: EDUCATION & CERTIFICATES */}
-                    <SwiperSlide>
-                        <div className="text-white pt-20 pb-36 lg:pb-28 xl:pb-32 px-5 sm:p-10 lg:p-14 xl:p-16 flex flex-col lg:flex-row gap-6 sm:gap-10 lg:gap-14 xl:gap-16 items-stretch justify-start lg:justify-center h-full w-full scroll-container custom-scrollbar">
-                            
-                            {/* Left Column: Education Info */}
-                            <div className="education-sidebar w-full lg:w-[400px] flex flex-col gap-4 sm:gap-6 lg:gap-8 justify-start lg:justify-center lg:h-full py-2 flex-shrink-0">
-                                <div className={`flex items-center gap-2.5 ${activeSlideIndex === 2 ? 'animate-fade-in-left' : 'opacity-0'}`}>
-                                    <GraduationCap className="text-blue-400 flex-shrink-0 w-[26px] h-[26px] sm:w-[30px] sm:h-[30px]" />
-                                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-sans">
-                                        {t[lang].education}
-                                    </h2>
-                                </div>
-                                
-                                <div 
-                                    className={`university-card glass-panel rounded-[1.5rem] lg:rounded-[2rem] p-6 lg:p-8 border border-white/10 shadow-lg relative overflow-hidden flex flex-col justify-between lg:flex-1 gap-4 sm:gap-6 ${
-                                        activeSlideIndex === 2 ? 'animate-scale-up' : 'opacity-0'
-                                    }`}
-                                    style={{ animationDelay: "150ms" }}
-                                >
-                                    <div className="absolute -left-10 -bottom-10 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
-                                    
-                                    <div className="flex justify-between items-start gap-3">
-                                        <div>
-                                            <h3 className="text-lg sm:text-2xl xl:text-3xl font-bold text-neutral-100">{lang === "en" ? "Mikroskil University" : "ミクロスキル大学"}</h3>
-                                            <p className="text-xs text-neutral-400 font-mono mt-1">{t[lang].bachDegree}</p>
-                                        </div>
-                                        <span className="bg-blue-600/20 text-blue-300 text-[10px] lg:text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full border border-blue-500/20 flex-shrink-0">
-                                            {t[lang].isMajor}
-                                        </span>
-                                    </div>
-                                    
-                                    <div>
-                                        <span className="text-[10px] lg:text-xs font-mono text-neutral-500 uppercase block mb-0.5 tracking-wider">{t[lang].majorStudy}</span>
-                                        <p className="text-sm sm:text-lg xl:text-xl font-bold text-neutral-200">{t[lang].isMajorName}</p>
-                                        <p className="text-[10px] lg:text-xs text-neutral-400 font-mono mt-0.5">01/2017 - 07/2021</p>
-                                    </div>
-                                    <div>
-                                        <span className="text-[10px] lg:text-xs font-mono text-neutral-500 uppercase block mb-2 tracking-wider">{t[lang].highlights}</span>
-                                        <div className="university-highlights space-y-2.5 lg:space-y-4">
-                                            <div className="flex items-start gap-2.5">
-                                                <Award size={18} className="text-amber-400 mt-0.5 flex-shrink-0" />
-                                                <p className="text-xs sm:text-sm lg:text-base text-neutral-200 leading-relaxed">
-                                                    <strong>{lang === "en" ? "GPA Scholarship:" : "GPA奨学金："}</strong> {lang === "en" ? "Awarded scholarship for maintaining the highest GPA (2017/2018)." : "最高GPAを維持したことによる奨学金の授与（2017/2018）。"}
-                                                </p>
-                                            </div>
-                                            <div className="flex items-start gap-2.5">
-                                                <Award size={18} className="text-amber-400 mt-0.5 flex-shrink-0" />
-                                                <p className="text-xs sm:text-sm lg:text-base text-neutral-200 leading-relaxed">
-                                                    <strong>{lang === "en" ? "Best Champion:" : "最優秀賞："}</strong> {lang === "en" ? "Web Programming Competition by Methodist University 2018." : "メソジスト大学主催ウェブプログラミングコンテスト 2018。"}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            {/* Right Column: Credentials */}
-                            <div className="credentials-main flex-1 flex flex-col gap-4 sm:gap-6 lg:gap-8 justify-start lg:justify-center h-auto lg:h-full py-2 slide-in-right lg:overflow-hidden">
-                                <div className={`flex items-center gap-2.5 ${activeSlideIndex === 2 ? 'animate-fade-in-right' : 'opacity-0'}`}>
-                                    <Award className="text-indigo-400 flex-shrink-0 w-[26px] h-[26px] sm:w-[30px] sm:h-[30px]" />
-                                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-sans">
-                                        {t[lang].credentials}
-                                    </h2>
-                                </div>
-                                
-                                <div className="credentials-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-rows-3 gap-3.5 lg:gap-5 mt-4 overflow-visible lg:overflow-y-auto custom-scrollbar lg:pr-2 lg:flex-1">
-                                    {certificates.map((cert, index) => (
-                                        <div 
-                                            key={index} 
-                                            className={`cert-card glass-panel glass-panel-hover rounded-xl lg:rounded-[1.5rem] p-4 lg:p-6 lg:h-full border border-white/5 transition-all duration-300 relative group overflow-hidden flex flex-col justify-center ${
-                                                activeSlideIndex === 2 ? 'animate-fade-in-up' : 'opacity-0'
-                                            }`}
-                                            style={{ animationDelay: `${250 + index * 100}ms` }}
-                                        >
-                                            {/* Colored ambient corner glow */}
-                                            <div className={`absolute -right-12 -top-12 w-24 h-24 bg-gradient-to-br ${cert.color} rounded-full blur-xl pointer-events-none group-hover:scale-125 transition-transform duration-500`} />
-                                            
-                                            <span className="text-[10px] lg:text-xs font-mono font-semibold text-neutral-500 uppercase tracking-wider block mb-1">
-                                                {cert.date}
-                                            </span>
-                                            <h4 className="text-xs sm:text-sm lg:text-base lg:text-lg font-bold text-neutral-100 group-hover:text-blue-400 transition-colors mb-1 pr-8 animate-pulse-once">
-                                                {cert.title}
-                                            </h4>
-                                            <p className="text-[10px] lg:text-xs lg:text-sm text-neutral-400 font-mono">
-                                                {cert.issuer}
-                                            </p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </SwiperSlide>
-
-                    {/* SLIDE 4: SKILLS & LANGUAGES */}
-                    <SwiperSlide>
-                        <div className="text-white pt-20 pb-36 lg:pb-28 xl:pb-32 px-5 sm:p-10 lg:p-14 xl:p-16 flex flex-col lg:flex-row gap-6 sm:gap-10 lg:gap-14 xl:gap-16 items-stretch justify-start lg:justify-center h-full w-full scroll-container custom-scrollbar">
-                            
-                            {/* Left: Technical Skills Bars */}
-                            <div className="flex-1 flex flex-col gap-4 sm:gap-6 lg:gap-8 justify-start lg:justify-center h-auto lg:h-full py-2 slide-in-left">
-                                <div className={`flex items-center gap-2.5 ${activeSlideIndex === 3 ? 'animate-fade-in-left' : 'opacity-0'}`}>
-                                    <Code2 className="text-blue-400 flex-shrink-0 w-[26px] h-[26px] sm:w-[30px] sm:h-[30px]" />
-                                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-sans">
-                                        {t[lang].techExp}
-                                    </h2>
-                                </div>
-                                
-                                {/* Dynamic Skills Panel */}
-                                <div 
-                                    className={`glass-panel rounded-[1.5rem] lg:rounded-[2.5rem] p-5 sm:p-8 lg:p-10 border border-white/10 flex flex-col gap-3.5 lg:gap-5.5 mt-4 overflow-visible lg:overflow-y-auto custom-scrollbar max-h-none lg:max-h-[480px] xl:max-h-[580px] ${
-                                        activeSlideIndex === 3 ? 'animate-scale-up' : 'opacity-0'
-                                    }`}
-                                    style={{ animationDelay: "150ms" }}
-                                >
-                                    {skills.map((skill, index) => (
-                                        <div key={index} className="space-y-1">
-                                            <div className="flex justify-between items-center text-xs sm:text-sm lg:text-base">
-                                                <span className="font-bold text-neutral-200">{skill.name}</span>
-                                                <div className="flex items-center gap-2">
-                                                    <span className={`text-[9px] lg:text-xs font-mono px-2 py-0.5 rounded-full font-medium ${
-                                                        skill.type === "Advanced" 
-                                                            ? "bg-blue-900/40 text-blue-300 border border-blue-500/20"
-                                                            : skill.type === "Intermediate"
-                                                                ? "bg-indigo-900/40 text-indigo-300 border border-indigo-500/20"
-                                                                : "bg-neutral-800 text-neutral-400"
-                                                    }`}>
-                                                        {skill.type === "Advanced" ? (lang === "en" ? "Advanced" : "上級") : (lang === "en" ? "Intermediate" : "中級")}
-                                                    </span>
-                                                    <span className="font-mono text-neutral-400 font-bold">{skill.level}%</span>
-                                                </div>
-                                            </div>
-                                            
-                                            {/* Thicker Skill Bar */}
-                                            <div className="skill-progress-bg w-full h-2.5 lg:h-3.5 bg-white/5 rounded-full overflow-hidden border border-white/5 relative">
-                                                <div 
-                                                    className="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 rounded-full transition-all duration-1000 cubic-bezier(0.16, 1, 0.3, 1)"
-                                                    style={{ 
-                                                        width: activeSlideIndex === 3 ? `${skill.level}%` : '0%',
-                                                        transitionDelay: `${250 + index * 100}ms`
-                                                    }}
-                                                />
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                            
-                            {/* Right: Languages & Philosophy */}
-                            <div className="languages-sidebar w-full lg:w-[420px] flex flex-col gap-4 sm:gap-6 lg:gap-8 justify-start lg:justify-center h-auto lg:h-full py-2 slide-in-right flex-shrink-0">
-                                <div className={`flex items-center gap-2.5 ${activeSlideIndex === 3 ? 'animate-fade-in-right' : 'opacity-0'}`}>
-                                    <Globe className="text-indigo-400 flex-shrink-0" size={26} />
-                                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-sans">
-                                        {t[lang].languages}
-                                    </h2>
-                                </div>
-                                
-                                <div className="flex flex-col gap-4 lg:gap-6 mt-4 lg:flex-1 lg:justify-between">
-                                    {/* Languages Card */}
-                                    <div 
-                                        className={`languages-card glass-panel rounded-[1.5rem] lg:rounded-[2rem] p-5 lg:p-7 border border-white/10 flex flex-col lg:flex-1 justify-center gap-2.5 sm:gap-3.5 ${
-                                            activeSlideIndex === 3 ? 'animate-fade-in-up' : 'opacity-0'
-                                        }`}
-                                        style={{ animationDelay: "250ms" }}
-                                    >
-                                        {/* Indonesian */}
-                                        <div className="flex justify-between items-center bg-white/3 border border-white/5 p-3 sm:p-4 rounded-xl">
-                                            <span className="text-sm sm:text-base lg:text-lg font-bold">{lang === "en" ? "Bahasa Indonesia" : "インドネシア語"}</span>
-                                            <span className="lang-badge bg-emerald-600/20 text-emerald-300 text-[10px] lg:text-xs font-mono font-semibold px-3 py-1 rounded-full uppercase border border-emerald-500/20 shadow">
-                                                {lang === "en" ? "Native" : "ネイティブ"}
-                                            </span>
-                                        </div>
-                                        {/* English */}
-                                        <div className="flex justify-between items-center bg-white/3 border border-white/5 p-3 sm:p-4 rounded-xl">
-                                            <span className="text-sm sm:text-base lg:text-lg font-bold">{lang === "en" ? "English" : "英語"}</span>
-                                            <span className="lang-badge bg-indigo-600/20 text-indigo-300 text-[10px] lg:text-xs font-mono font-semibold px-3 py-1 rounded-full uppercase border border-indigo-500/20 shadow">
-                                                {t[lang].intermediate}
-                                            </span>
-                                        </div>
-                                        {/* Japanese */}
-                                        <div className="flex justify-between items-center bg-white/3 border border-white/5 p-3 sm:p-4 rounded-xl">
-                                            <span className="text-sm sm:text-base lg:text-lg font-bold">{lang === "en" ? "Japanese" : "日本語"}</span>
-                                            <span className="lang-badge bg-pink-600/20 text-pink-300 text-[10px] lg:text-xs font-mono font-semibold px-3 py-1 rounded-full uppercase border border-pink-500/20 shadow">
-                                                {t[lang].intermediate}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    
-                                    {/* Personal philosophy */}
-                                    <div 
-                                        className={`creed-card glass-panel rounded-[1.5rem] lg:rounded-[2rem] p-5 lg:p-6.5 border border-white/10 relative overflow-hidden shadow-lg flex flex-col justify-center lg:flex-1 ${
-                                            activeSlideIndex === 3 ? 'animate-fade-in-up' : 'opacity-0'
-                                        }`}
-                                        style={{ animationDelay: "450ms" }}
-                                    >
-                                        <div className="absolute -right-8 -bottom-8 w-24 h-24 bg-purple-500/10 rounded-full blur-xl pointer-events-none" />
-                                        <div className="flex items-center gap-2 mb-2 text-[10px] lg:text-xs lg:text-sm font-mono text-purple-400 font-semibold uppercase tracking-wider">
-                                            <Activity size={16} />
-                                            <span>{t[lang].creedTitle}</span>
-                                        </div>
-                                        <p className="text-xs sm:text-sm lg:text-base text-neutral-300 leading-relaxed italic font-serif">
-                                            {t[lang].creedBody}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                        </div>
-                    </SwiperSlide>
-
-                    {/* SLIDE 5: AWARDS GALLERY */}
-                    <SwiperSlide>
-                        <div className="text-white pt-20 pb-36 lg:pb-28 xl:pb-32 px-5 sm:p-10 lg:p-14 xl:p-16 flex flex-col items-stretch justify-start lg:justify-center h-full w-full scroll-container custom-scrollbar">
-                            <div className={`flex items-center gap-2.5 mb-1.5 flex-shrink-0 ${activeSlideIndex === 4 ? 'animate-fade-in-left' : 'opacity-0'}`}>
-                                <Award className="text-amber-400 animate-pulse flex-shrink-0 w-[26px] h-[26px] sm:w-[30px] sm:h-[30px]" />
-                                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-sans">
-                                    {t[lang].awardsGallery}
-                                </h2>
-                            </div>
-                            
-                            <p 
-                                className={`text-xs sm:text-sm lg:text-base text-neutral-400 mb-5 leading-relaxed max-w-3xl flex-shrink-0 ${
-                                    activeSlideIndex === 4 ? 'animate-fade-in-left' : 'opacity-0'
-                                }`} 
-                                style={{ animationDelay: "100ms" }}
-                            >
-                                {t[lang].gallerySub}
-                            </p>
-                            
-                            {/* Certificate thumbnail grid */}
-                            <div className="gallery-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-5 mt-4 overflow-visible lg:overflow-y-auto custom-scrollbar lg:pr-2 py-2">
-                                {galleryItems.map((item, index) => (
-                                    <div 
-                                        key={index}
-                                        onClick={() => setSelectedImage({ src: item.src, title: item.title })}
-                                        className={`gallery-item glass-panel glass-panel-hover rounded-2xl lg:rounded-3xl p-2.5 lg:p-3 border border-white/5 transition-all duration-300 relative group overflow-hidden cursor-pointer flex flex-col justify-between h-[190px] sm:h-[230px] xl:h-[280px] ${
-                                            activeSlideIndex === 4 ? 'animate-fade-in-up' : 'opacity-0'
-                                        }`}
-                                        style={{ animationDelay: `${200 + index * 100}ms` }}
-                                    >
-                                        {/* Colored Ambient Corner Glow */}
-                                        <div className={`absolute -right-12 -top-12 w-24 h-24 bg-gradient-to-br ${item.color} rounded-full blur-xl pointer-events-none group-hover:scale-125 transition-transform duration-500`} />
-                                        
-                                        {/* Certificate Thumbnail Box */}
-                                        <div className="w-full h-[100px] sm:h-[130px] xl:h-[180px] rounded-xl lg:rounded-2xl overflow-hidden relative border border-white/5 bg-neutral-950 flex items-center justify-center shadow-inner">
-                                            <img 
-                                                src={item.src} 
-                                                alt={item.title} 
-                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                            />
-                                            {/* Eye Hover Glass Effect */}
-                                            <div className="absolute inset-0 bg-neutral-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all duration-300 backdrop-blur-[2px]">
-                                                <div className="bg-white/10 rounded-full p-2.5 border border-white/20 transform scale-75 group-hover:scale-100 transition-transform duration-300 shadow-lg">
-                                                    <Eye size={18} className="text-white" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        
-                                        {/* Certificate details */}
-                                        <div className="mt-2 lg:mt-3.5 px-0.5 pb-0.5">
-                                            <h4 className="text-[10px] sm:text-xs lg:text-sm font-bold text-neutral-100 group-hover:text-blue-400 transition-colors line-clamp-2 leading-snug">
-                                                {item.title}
-                                            </h4>
-                                            <p className="text-[8px] sm:text-[10px] lg:text-xs text-neutral-500 font-mono mt-0.5 lg:mt-1">
-                                                {item.issuer === "Mikroskil University" ? (lang === "en" ? "Mikroskil University" : "ミクロスキル大学") : item.issuer === "Methodist University" ? (lang === "en" ? "Methodist University" : "メソジスト大学") : item.issuer === "The Japan Foundation" ? (lang === "en" ? "The Japan Foundation" : "国際交流基金") : item.issuer}
-                                            </p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </SwiperSlide>
-                </Swiper>
-            </div>
-
-            {/* iOS-STYLE FLOATING NAVIGATION DOCK */}
-            <div 
-                className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-neutral-950/60 backdrop-blur-xl border border-white/10 px-4 py-2.5 rounded-full flex gap-3.5 sm:gap-6 shadow-2xl items-center animate-fade-in-up"
-                style={{ animationDelay: "300ms" }}
-            >
-                {[
-                    { icon: User, label: lang === "en" ? "About" : "自己紹介", index: 0, color: "text-blue-400" },
-                    { icon: Briefcase, label: lang === "en" ? "Experience" : "経歴", index: 1, color: "text-indigo-400" },
-                    { icon: GraduationCap, label: lang === "en" ? "Education" : "学歴", index: 2, color: "text-purple-400" },
-                    { icon: Code2, label: lang === "en" ? "Skills" : "スキル", index: 3, color: "text-teal-400" },
-                    { icon: Award, label: lang === "en" ? "Awards" : "受賞歴", index: 4, color: "text-amber-400" }
-                ].map((item) => {
-                    const Icon = item.icon;
-                    const isActive = activeSlideIndex === item.index;
-                    return (
-                        <button
-                            key={item.index}
-                            onClick={() => swiper?.slideTo(item.index)}
-                            className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-full transition-all duration-300 active:scale-95 group relative ${
-                                isActive 
-                                    ? "bg-white/10 text-white scale-110 shadow-lg border border-white/5" 
-                                    : "text-neutral-500 hover:text-neutral-200"
-                            }`}
-                        >
-                            <Icon className={`w-5 h-5 sm:w-[23px] sm:h-[23px] ${isActive ? item.color : "group-hover:text-neutral-300"} transition-colors`} />
-                            <span className={`text-[9px] sm:text-[11px] font-medium tracking-wide font-sans hidden sm:block ${isActive ? "opacity-100 font-bold" : "opacity-60 group-hover:opacity-100"}`}>
-                                {item.label}
-                            </span>
-                            {/* Glowing Active Underline Indicator */}
-                            {isActive && (
-                                <span className={`absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-gradient-to-r from-blue-400 to-indigo-500 animate-pulse`} />
-                            )}
-                        </button>
-                    );
-                })}
-            </div>
-
-            {/* FULLSCREEN IMAGE LIGHTBOX MODAL */}
-            {selectedImage && (
-                <div 
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl transition-all duration-300 animate-scale-up"
-                    onClick={() => setSelectedImage(null)}
-                >
-                    {/* Floating Premium Close Button */}
-                    <button 
-                        className="absolute top-4 lg:top-6 right-4 lg:right-6 text-neutral-400 hover:text-white bg-white/5 hover:bg-white/15 p-3 lg:p-4 rounded-full border border-white/10 transition-colors shadow-2xl active:scale-95 group"
-                        onClick={() => setSelectedImage(null)}
-                        aria-label="Close Preview"
-                    >
-                        <X size={22} className="group-hover:scale-105 transition-transform" />
-                    </button>
-                    
-                    <div 
-                        className="max-w-[90%] max-h-[85vh] flex flex-col items-center gap-4 animate-scale-up"
-                        onClick={(e) => e.stopPropagation()} // Prevent clicking image background from closing
-                    >
-                        <div className="relative rounded-[1.5rem] lg:rounded-[2rem] overflow-hidden border border-white/15 shadow-2xl bg-neutral-900/40 p-2.5 max-w-full max-h-[75vh] flex items-center justify-center glass-panel">
-                            <img 
-                                src={selectedImage.src} 
-                                alt={selectedImage.title} 
-                                className="max-w-full max-h-[71vh] object-contain rounded-xl lg:rounded-2xl shadow-lg border border-white/5"
-                            />
-                        </div>
-                        <h3 className="text-sm lg:text-2xl font-extrabold text-white tracking-wide font-sans text-center px-4 bg-black/40 px-6 py-2 rounded-full border border-white/5 backdrop-blur shadow-md">
-                            {selectedImage.title}
-                        </h3>
-                    </div>
+                  <div className="absolute top-4 left-4 lg:top-8 lg:left-8 z-10 bg-green-500/90 backdrop-blur-md text-white text-[10px] lg:text-sm font-semibold px-2.5 py-1 lg:px-4 lg:py-1.5 rounded-full animate-pulse border border-green-400/30 shadow-md">
+                    {profile.available[lang]}
+                  </div>
+                  <div className="w-full h-full rounded-[1.2rem] lg:rounded-[1.8rem] overflow-hidden relative">
+                    <img
+                      src={profile.avatar}
+                      alt={profile.name.en}
+                      className="w-full h-full object-cover scale-100 group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300" />
+                  </div>
                 </div>
-            )}
-        </section>
-    );
+              </div>
+
+              {/* Right: Intro Details */}
+              <div className="slide-in-right flex-1 max-w-3xl text-left flex flex-col justify-center h-auto lg:h-full py-2">
+                <span
+                  data-swiper-parallax="-120"
+                  className="text-blue-400 font-mono text-xs sm:text-base tracking-widest font-semibold uppercase block mb-1 animate-fade-in-up"
+                  style={{ animationDelay: "100ms" }}
+                >
+                  {profile.welcome[lang]}
+                </span>
+                <h1
+                  data-swiper-parallax="-160"
+                  className="slide-title text-3xl sm:text-5xl lg:text-7xl font-extrabold tracking-tight mb-1 lg:mb-2 font-sans bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 text-transparent bg-clip-text animate-fade-in-up animate-pulse-once"
+                  style={{ animationDelay: "200ms" }}
+                >
+                  {profile.name[lang]}
+                </h1>
+                <p
+                  data-swiper-parallax="-200"
+                  className="slide-subtitle text-base sm:text-xl lg:text-2xl text-neutral-400 mb-4 lg:mb-5 font-mono font-medium flex items-center gap-2 lg:gap-3 animate-fade-in-up"
+                  style={{ animationDelay: "300ms" }}
+                >
+                  <span className="w-2.5 h-2.5 lg:w-3.5 lg:h-3.5 bg-blue-500 rounded-full animate-ping" />
+                  {profile.role[lang]}
+                </p>
+
+                <div
+                  data-swiper-parallax="-260"
+                  className="bio-card glass-panel rounded-[1.5rem] lg:rounded-[2rem] p-5 sm:p-6 lg:p-8 mb-5 lg:mb-6 border border-white/10 shadow-xl relative overflow-hidden transition-all duration-300 hover:scale-[1.01] hover:border-white/20 flex flex-col justify-center animate-fade-in-up"
+                  style={{ animationDelay: "450ms" }}
+                >
+                  <p className="text-sm sm:text-base lg:text-lg xl:text-xl text-neutral-200 leading-relaxed font-sans mb-4 lg:mb-6">
+                    {profile.bio[lang]}
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-base xl:text-lg text-neutral-300 border-t border-white/5 pt-4 lg:pt-6">
+                    <a
+                      href={profile.phoneHref}
+                      className="flex items-center gap-2.5 hover:text-blue-400 transition-colors w-fit"
+                    >
+                      <Phone size={18} className="text-blue-400 flex-shrink-0" />
+                      <span>{profile.phone}</span>
+                    </a>
+                    <a
+                      href={`mailto:${profile.email}`}
+                      className="flex items-center gap-2.5 hover:text-indigo-400 transition-colors w-fit"
+                    >
+                      <Mail size={18} className="text-indigo-400 flex-shrink-0" />
+                      <span>{profile.email}</span>
+                    </a>
+                    <div className="flex items-center gap-2.5">
+                      <MapPin size={18} className="text-rose-400 flex-shrink-0" />
+                      <span>{profile.location[lang]}</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <Calendar size={18} className="text-purple-400 flex-shrink-0" />
+                      <span>{profile.birthInfo[lang]}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Social / Link Icons & PDF Downloads */}
+                <div
+                  className="bio-actions flex flex-col sm:flex-row gap-4 items-center justify-between mt-1 animate-fade-in-up"
+                  style={{ animationDelay: "600ms" }}
+                >
+                  <div className="flex gap-4 items-center justify-center w-full sm:w-auto">
+                    <a
+                      href={`mailto:${profile.email}`}
+                      className="text-neutral-400 hover:text-white transition-all bg-white/5 hover:bg-blue-500/20 p-3 lg:p-4 rounded-full border border-white/10 hover:border-blue-500/30 hover:-translate-y-1 shadow-md"
+                      aria-label="Email"
+                    >
+                      <Mail size={22} />
+                    </a>
+                    <a
+                      href={profile.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-neutral-400 hover:text-white transition-all bg-white/5 hover:bg-indigo-500/20 p-3 lg:p-4 rounded-full border border-white/10 hover:border-indigo-500/30 hover:-translate-y-1 shadow-md"
+                      aria-label="LinkedIn"
+                    >
+                      <Linkedin size={22} />
+                    </a>
+                    <a
+                      href={profile.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-neutral-400 hover:text-white transition-all bg-white/5 hover:bg-pink-500/20 p-3 lg:p-4 rounded-full border border-white/10 hover:border-pink-500/30 hover:-translate-y-1 shadow-md"
+                      aria-label="Instagram"
+                    >
+                      <Instagram size={22} />
+                    </a>
+                  </div>
+
+                  {/* Download PDF Buttons */}
+                  <div className="flex flex-col sm:flex-row gap-2 items-center w-full sm:w-auto">
+                    {profile.downloads.map((dl, idx) => (
+                      <a
+                        key={idx}
+                        href={dl.href}
+                        download={dl.filename}
+                        className={`flex items-center gap-1.5 bg-gradient-to-r ${dl.gradient} text-white font-bold text-[10px] lg:text-xs xl:text-sm px-3 py-2 lg:px-4 lg:py-2.5 rounded-xl lg:rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 border group w-full sm:w-auto justify-center`}
+                      >
+                        <Download
+                          size={15}
+                          className="group-hover:translate-y-0.5 transition-transform"
+                        />
+                        <span className="whitespace-nowrap">{dl.label[lang]}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </SwiperSlide>
+
+          {/* SLIDE 2: WORK EXPERIENCE */}
+          <SwiperSlide>
+            <div className="text-white pt-20 pb-36 lg:pb-28 xl:pb-32 px-5 sm:p-10 lg:p-14 flex flex-col lg:flex-row gap-6 sm:gap-10 lg:gap-14 xl:gap-16 items-stretch justify-start lg:justify-center h-full w-full scroll-container custom-scrollbar">
+              {/* Left Side: Company Navigation Tabs */}
+              <div
+                data-swiper-parallax="-160"
+                className="company-sidebar w-full lg:w-[380px] flex flex-col gap-4 sm:gap-6 lg:gap-8 justify-start lg:justify-center lg:h-full py-2 flex-shrink-0"
+              >
+                <div
+                  className={`flex flex-col gap-2 ${
+                    activeSlideIndex === 1 ? "animate-fade-in-left" : "opacity-0"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Briefcase className="text-blue-400 flex-shrink-0 w-[26px] h-[26px] sm:w-[30px] sm:h-[30px]" />
+                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-sans">
+                      {workHistory.sectionTitle[lang]}
+                    </h2>
+                  </div>
+                  <p className="text-xs sm:text-sm lg:text-base text-neutral-400 leading-relaxed hidden sm:block">
+                    {workHistory.sectionSubtitle[lang]}
+                  </p>
+                </div>
+
+                {/* Company Tabs */}
+                <div className="flex flex-row lg:flex-col gap-3 overflow-x-auto lg:overflow-visible custom-scrollbar pb-2 lg:pb-0 flex-shrink-0 w-full">
+                  {workHistory.companies.map((company, idx) => {
+                    const accent =
+                      ACCENT_STYLES[company.accentColor] ?? ACCENT_STYLES.blue;
+                    const isSelected = activeCompany?.id === company.id;
+                    return (
+                      <button
+                        key={company.id}
+                        onClick={() => setActiveCompanyId(company.id)}
+                        className={`flex-shrink-0 min-w-[150px] lg:min-w-0 text-left p-4 lg:p-5 rounded-2xl lg:rounded-2.5xl border transition-all duration-300 flex items-center gap-3.5 group relative overflow-hidden active:scale-95 ${
+                          activeSlideIndex === 1 ? "animate-fade-in-left" : "opacity-0"
+                        } ${
+                          isSelected
+                            ? accent.tabActive
+                            : "bg-white/3 border-white/5 text-neutral-400 hover:bg-white/5 hover:border-white/10 hover:text-neutral-200"
+                        }`}
+                        style={{ animationDelay: `${150 + idx * 100}ms` }}
+                      >
+                        <div className="w-9 h-9 lg:w-12 lg:h-12 rounded-lg lg:rounded-xl overflow-hidden bg-white p-1 flex-shrink-0 flex items-center justify-center shadow-inner">
+                          <img
+                            src={company.logo}
+                            alt={company.name}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <div>
+                          <div
+                            className={`text-[10px] font-mono ${accent.tabBadge} font-semibold uppercase tracking-wider`}
+                          >
+                            {company.badge[lang]}
+                          </div>
+                          <div className="font-semibold text-sm lg:text-base xl:text-lg">
+                            {company.name}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Side: Active Company Detail Panel */}
+              <div
+                data-swiper-parallax="-280"
+                className={`experience-card flex-none lg:flex-1 glass-panel rounded-[1.8rem] lg:rounded-[2.5rem] p-5 sm:p-8 lg:p-10 border border-white/10 flex flex-col justify-between relative overflow-hidden h-auto lg:h-full ${
+                  activeSlideIndex === 1 ? "animate-scale-up" : "opacity-0"
+                }`}
+                style={{ animationDelay: "200ms" }}
+              >
+                <div className="absolute -right-20 -top-20 w-52 h-52 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+
+                {activeCompany && (() => {
+                  const accent =
+                    ACCENT_STYLES[activeCompany.accentColor] ?? ACCENT_STYLES.blue;
+                  const hasProjects =
+                    activeCompany.projects && activeCompany.projects.length > 0;
+                  const hasResponsibilities =
+                    activeCompany.responsibilities &&
+                    activeCompany.responsibilities.length > 0;
+
+                  return (
+                    <div
+                      key={activeCompany.id}
+                      className="flex flex-col justify-between gap-4 lg:gap-6 animate-scale-up h-full"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/5 pb-3">
+                        <div>
+                          <span
+                            className={`${accent.rolePill} text-xs font-mono font-semibold px-3 py-1 rounded-full uppercase border`}
+                          >
+                            {activeCompany.role[lang]}
+                          </span>
+                          <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold mt-2.5">
+                            {activeCompany.fullName}
+                          </h3>
+                        </div>
+                        <div className="text-left sm:text-right font-mono text-xs sm:text-base text-neutral-400">
+                          <span>{activeCompany.period[lang]}</span>
+                          <span
+                            className={`block text-[10px] sm:text-xs font-semibold mt-0.5 ${
+                              activeCompany.accentColor === "blue"
+                                ? "text-green-400"
+                                : "text-neutral-500"
+                            }`}
+                          >
+                            {activeCompany.durationBadge[lang]}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex-1 flex flex-col gap-4 min-h-0 overflow-y-auto custom-scrollbar pr-1">
+                        {activeCompany.devEnv &&
+                          (activeCompany.devEnv.en || activeCompany.devEnv.jp) && (
+                            <div>
+                              <span className="text-[10px] lg:text-xs font-mono text-neutral-500 uppercase block mb-1 tracking-wider">
+                                {ui.devEnv}
+                              </span>
+                              <p className="text-xs sm:text-sm lg:text-base text-neutral-300 bg-white/3 border border-white/5 rounded-xl p-3 leading-relaxed shadow-sm">
+                                {activeCompany.devEnv[lang]}
+                              </p>
+                            </div>
+                          )}
+
+                        {hasResponsibilities && (
+                          <div>
+                            <span className="text-[10px] lg:text-xs font-mono text-neutral-500 uppercase block mb-1.5 tracking-wider">
+                              {ui.keyResp}
+                            </span>
+                            <ul className="space-y-2 lg:space-y-3.5 text-xs sm:text-sm lg:text-base text-neutral-200">
+                              {activeCompany.responsibilities!.map((resp, idx) => (
+                                <li key={idx} className="flex items-start gap-2.5">
+                                  {resp.highlight ? (
+                                    <Sparkles
+                                      size={16}
+                                      className="text-amber-400 mt-0.5 flex-shrink-0 animate-pulse"
+                                    />
+                                  ) : (
+                                    <CheckCircle2
+                                      size={16}
+                                      className={`${accent.checkIcon} mt-0.5 flex-shrink-0`}
+                                    />
+                                  )}
+                                  <span>{resp.text[lang]}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {hasProjects && (
+                          <div className="flex flex-col min-h-0">
+                            <span className="text-[10px] lg:text-xs font-mono text-neutral-500 uppercase block mb-1.5 tracking-wider flex-shrink-0">
+                              {ui.projectsHeader} ({activeCompany.projects!.length})
+                            </span>
+                            <div className="scroll-container custom-scrollbar pr-2 space-y-3 min-h-0 max-h-[350px] sm:max-h-[450px] lg:max-h-[500px] xl:max-h-[550px]">
+                              {activeCompany.projects!.map((item, index) => (
+                                <div
+                                  key={index}
+                                  className="bg-white/3 border border-white/5 hover:border-white/10 rounded-2xl p-3.5 transition-all duration-200 hover:bg-white/5"
+                                >
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <div
+                                      className={`w-1.5 h-1.5 ${accent.dot} rounded-full`}
+                                    />
+                                    <h4 className="text-xs sm:text-sm lg:text-base font-bold text-neutral-100">
+                                      {item.title}
+                                    </h4>
+                                  </div>
+                                  <p className="text-[11px] sm:text-xs lg:text-sm text-neutral-400 leading-relaxed pl-3.5">
+                                    {item.desc[lang]}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+          </SwiperSlide>
+
+          {/* SLIDE 3: EDUCATION & CERTIFICATES */}
+          <SwiperSlide>
+            <div className="text-white pt-20 pb-36 lg:pb-28 xl:pb-32 px-5 sm:p-10 lg:p-14 xl:p-16 flex flex-col lg:flex-row gap-6 sm:gap-10 lg:gap-14 xl:gap-16 items-stretch justify-start lg:justify-center h-full w-full scroll-container custom-scrollbar">
+              {/* Left Column: Education Info */}
+              <div
+                data-swiper-parallax="-160"
+                className="education-sidebar w-full lg:w-[400px] flex flex-col gap-4 sm:gap-6 lg:gap-8 justify-start lg:justify-center lg:h-full py-2 flex-shrink-0"
+              >
+                <div
+                  className={`flex items-center gap-2.5 ${
+                    activeSlideIndex === 2 ? "animate-fade-in-left" : "opacity-0"
+                  }`}
+                >
+                  <GraduationCap className="text-blue-400 flex-shrink-0 w-[26px] h-[26px] sm:w-[30px] sm:h-[30px]" />
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-sans">
+                    {education.sectionTitle[lang]}
+                  </h2>
+                </div>
+
+                <div
+                  className={`university-card glass-panel rounded-[1.5rem] lg:rounded-[2rem] p-6 lg:p-8 border border-white/10 shadow-lg relative overflow-hidden flex flex-col justify-between lg:flex-1 gap-4 sm:gap-6 ${
+                    activeSlideIndex === 2 ? "animate-scale-up" : "opacity-0"
+                  }`}
+                  style={{ animationDelay: "150ms" }}
+                >
+                  <div className="absolute -left-10 -bottom-10 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
+
+                  <div className="flex justify-between items-start gap-3">
+                    <div>
+                      <h3 className="text-lg sm:text-2xl xl:text-3xl font-bold text-neutral-100">
+                        {education.university[lang]}
+                      </h3>
+                      <p className="text-xs text-neutral-400 font-mono mt-1">
+                        {education.degree[lang]}
+                      </p>
+                    </div>
+                    <span className="bg-blue-600/20 text-blue-300 text-[10px] lg:text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full border border-blue-500/20 flex-shrink-0">
+                      {education.majorBadge[lang]}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] lg:text-xs font-mono text-neutral-500 uppercase block mb-0.5 tracking-wider">
+                      {ui.majorStudy}
+                    </span>
+                    <p className="text-sm sm:text-lg xl:text-xl font-bold text-neutral-200">
+                      {education.majorName[lang]}
+                    </p>
+                    <p className="text-[10px] lg:text-xs text-neutral-400 font-mono mt-0.5">
+                      {education.period}
+                    </p>
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] lg:text-xs font-mono text-neutral-500 uppercase block mb-2 tracking-wider">
+                      {ui.highlights}
+                    </span>
+                    <div className="university-highlights space-y-2.5 lg:space-y-4">
+                      {education.highlights.map((hl, idx) => (
+                        <div key={idx} className="flex items-start gap-2.5">
+                          <Award
+                            size={18}
+                            className="text-amber-400 mt-0.5 flex-shrink-0"
+                          />
+                          <p className="text-xs sm:text-sm lg:text-base text-neutral-200 leading-relaxed">
+                            <strong>{hl.label[lang]}</strong> {hl.detail[lang]}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Credentials */}
+              <div
+                data-swiper-parallax="-280"
+                className="credentials-main flex-1 flex flex-col gap-4 sm:gap-6 lg:gap-8 justify-start lg:justify-center h-auto lg:h-full py-2 slide-in-right lg:overflow-hidden"
+              >
+                <div
+                  className={`flex items-center gap-2.5 ${
+                    activeSlideIndex === 2 ? "animate-fade-in-right" : "opacity-0"
+                  }`}
+                >
+                  <Award className="text-indigo-400 flex-shrink-0 w-[26px] h-[26px] sm:w-[30px] sm:h-[30px]" />
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-sans">
+                    {ui.credentials}
+                  </h2>
+                </div>
+
+                <div className="credentials-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-rows-3 gap-3.5 lg:gap-5 mt-4 overflow-visible lg:overflow-y-auto custom-scrollbar lg:pr-2 lg:flex-1">
+                  {certificates.map((cert, index) => (
+                    <div
+                      key={index}
+                      className={`cert-card glass-panel glass-panel-hover rounded-xl lg:rounded-[1.5rem] p-4 lg:p-6 lg:h-full border border-white/5 transition-all duration-300 relative group overflow-hidden flex flex-col justify-center ${
+                        activeSlideIndex === 2 ? "animate-fade-in-up" : "opacity-0"
+                      }`}
+                      style={{ animationDelay: `${250 + index * 100}ms` }}
+                    >
+                      <div
+                        className={`absolute -right-12 -top-12 w-24 h-24 bg-gradient-to-br ${cert.color} rounded-full blur-xl pointer-events-none group-hover:scale-125 transition-transform duration-500`}
+                      />
+                      <span className="text-[10px] lg:text-xs font-mono font-semibold text-neutral-500 uppercase tracking-wider block mb-1">
+                        {cert.date}
+                      </span>
+                      <h4 className="text-xs sm:text-sm lg:text-base lg:text-lg font-bold text-neutral-100 group-hover:text-blue-400 transition-colors mb-1 pr-8 animate-pulse-once">
+                        {cert.title[lang]}
+                      </h4>
+                      <p className="text-[10px] lg:text-xs lg:text-sm text-neutral-400 font-mono">
+                        {cert.issuer}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </SwiperSlide>
+
+          {/* SLIDE 4: SKILLS & LANGUAGES */}
+          <SwiperSlide>
+            <div className="text-white pt-20 pb-36 lg:pb-28 xl:pb-32 px-5 sm:p-10 lg:p-14 xl:p-16 flex flex-col lg:flex-row gap-6 sm:gap-10 lg:gap-14 xl:gap-16 items-stretch justify-start lg:justify-center h-full w-full scroll-container custom-scrollbar">
+              {/* Left: Technical Skills Bars */}
+              <div
+                data-swiper-parallax="-180"
+                className="skills-main flex-1 flex flex-col gap-4 sm:gap-6 lg:gap-8 justify-start lg:justify-center h-auto lg:h-full py-2 slide-in-left"
+              >
+                <div
+                  className={`flex items-center gap-2.5 ${
+                    activeSlideIndex === 3 ? "animate-fade-in-left" : "opacity-0"
+                  }`}
+                >
+                  <Code2 className="text-blue-400 flex-shrink-0 w-[26px] h-[26px] sm:w-[30px] sm:h-[30px]" />
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-sans">
+                    {ui.techExp}
+                  </h2>
+                </div>
+
+                <div
+                  className={`skills-panel glass-panel rounded-[1.5rem] lg:rounded-[2.5rem] p-5 sm:p-8 lg:p-10 border border-white/10 flex flex-col gap-3.5 lg:gap-5.5 mt-4 overflow-visible lg:overflow-y-auto custom-scrollbar max-h-none lg:max-h-[480px] xl:max-h-[580px] ${
+                    activeSlideIndex === 3 ? "animate-scale-up" : "opacity-0"
+                  }`}
+                  style={{ animationDelay: "150ms" }}
+                >
+                  {skills.map((skill, index) => (
+                    <div key={index} className="space-y-1">
+                      <div className="flex justify-between items-center text-xs sm:text-sm lg:text-base">
+                        <span className="font-bold text-neutral-200">{skill.name}</span>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`text-[9px] lg:text-xs font-mono px-2 py-0.5 rounded-full font-medium ${
+                              skill.type === "Advanced"
+                                ? "bg-blue-900/40 text-blue-300 border border-blue-500/20"
+                                : skill.type === "Intermediate"
+                                  ? "bg-indigo-900/40 text-indigo-300 border border-indigo-500/20"
+                                  : "bg-neutral-800 text-neutral-400"
+                            }`}
+                          >
+                            {ui.skillType[skill.type]}
+                          </span>
+                          <span className="font-mono text-neutral-400 font-bold">
+                            {skill.level}%
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="skill-progress-bg w-full h-2.5 lg:h-3.5 bg-white/5 rounded-full overflow-hidden border border-white/5 relative">
+                        <div
+                          className="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 rounded-full transition-all duration-1000 cubic-bezier(0.16, 1, 0.3, 1)"
+                          style={{
+                            width: activeSlideIndex === 3 ? `${skill.level}%` : "0%",
+                            transitionDelay: `${250 + index * 100}ms`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right: Languages & Philosophy */}
+              <div
+                data-swiper-parallax="-300"
+                className="languages-sidebar w-full lg:w-[420px] flex flex-col gap-4 sm:gap-6 lg:gap-8 justify-start lg:justify-center h-auto lg:h-full py-2 slide-in-right flex-shrink-0"
+              >
+                <div
+                  className={`flex items-center gap-2.5 ${
+                    activeSlideIndex === 3 ? "animate-fade-in-right" : "opacity-0"
+                  }`}
+                >
+                  <Globe className="text-indigo-400 flex-shrink-0" size={26} />
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-sans">
+                    {ui.languages}
+                  </h2>
+                </div>
+
+                <div className="flex flex-col gap-4 lg:gap-6 mt-4 lg:flex-1 lg:justify-between">
+                  <div
+                    className={`languages-card glass-panel rounded-[1.5rem] lg:rounded-[2rem] p-5 lg:p-7 border border-white/10 flex flex-col lg:flex-1 justify-center gap-2.5 sm:gap-3.5 ${
+                      activeSlideIndex === 3 ? "animate-fade-in-up" : "opacity-0"
+                    }`}
+                    style={{ animationDelay: "250ms" }}
+                  >
+                    {languages.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex justify-between items-center bg-white/3 border border-white/5 p-3 sm:p-4 rounded-xl"
+                      >
+                        <span className="text-sm sm:text-base lg:text-lg font-bold">
+                          {item.name[lang]}
+                        </span>
+                        <span
+                          className={`lang-badge ${
+                            LANGUAGE_BADGE_STYLES[item.color] ??
+                            LANGUAGE_BADGE_STYLES.indigo
+                          } text-[10px] lg:text-xs font-mono font-semibold px-3 py-1 rounded-full uppercase border shadow`}
+                        >
+                          {item.level[lang]}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Personal philosophy */}
+                  <div
+                    className={`creed-card glass-panel rounded-[1.5rem] lg:rounded-[2rem] p-5 lg:p-6.5 border border-white/10 relative overflow-hidden shadow-lg flex flex-col justify-center lg:flex-1 ${
+                      activeSlideIndex === 3 ? "animate-fade-in-up" : "opacity-0"
+                    }`}
+                    style={{ animationDelay: "450ms" }}
+                  >
+                    <div className="absolute -right-8 -bottom-8 w-24 h-24 bg-purple-500/10 rounded-full blur-xl pointer-events-none" />
+                    <div className="flex items-center gap-2 mb-2 text-[10px] lg:text-xs lg:text-sm font-mono text-purple-400 font-semibold uppercase tracking-wider">
+                      <Activity size={16} />
+                      <span>{creed.title[lang]}</span>
+                    </div>
+                    <p className="text-xs sm:text-sm lg:text-base text-neutral-300 leading-relaxed italic font-serif">
+                      {creed.body[lang]}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </SwiperSlide>
+
+          {/* SLIDE 5: AWARDS GALLERY */}
+          <SwiperSlide>
+            <div className="text-white pt-20 pb-36 lg:pb-28 xl:pb-32 px-5 sm:p-10 lg:p-14 xl:p-16 flex flex-col items-stretch justify-start lg:justify-center h-full w-full scroll-container custom-scrollbar">
+              <div
+                data-swiper-parallax="-140"
+                className={`flex items-center gap-2.5 mb-1.5 flex-shrink-0 ${
+                  activeSlideIndex === 4 ? "animate-fade-in-left" : "opacity-0"
+                }`}
+              >
+                <Award className="text-amber-400 animate-pulse flex-shrink-0 w-[26px] h-[26px] sm:w-[30px] sm:h-[30px]" />
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-sans">
+                  {gallery.sectionTitle[lang]}
+                </h2>
+              </div>
+
+              <p
+                data-swiper-parallax="-200"
+                className={`text-xs sm:text-sm lg:text-base text-neutral-400 mb-5 leading-relaxed max-w-3xl flex-shrink-0 ${
+                  activeSlideIndex === 4 ? "animate-fade-in-left" : "opacity-0"
+                }`}
+                style={{ animationDelay: "100ms" }}
+              >
+                {gallery.sectionSubtitle[lang]}
+              </p>
+
+              <div
+                data-swiper-parallax="-280"
+                className="gallery-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-5 mt-4 overflow-visible lg:overflow-y-auto custom-scrollbar lg:pr-2 py-2"
+              >
+                {gallery.items.map((item, index) => (
+                  <div
+                    key={index}
+                    onClick={() => openGalleryWithShutter(index)}
+                    className={`gallery-item glass-panel glass-panel-hover rounded-2xl lg:rounded-3xl p-2.5 lg:p-3 border border-white/5 transition-all duration-300 relative group overflow-hidden cursor-pointer flex flex-col justify-between h-[190px] sm:h-[230px] xl:h-[280px] ${
+                      activeSlideIndex === 4 ? "animate-fade-in-up" : "opacity-0"
+                    }`}
+                    style={{ animationDelay: `${200 + index * 100}ms` }}
+                  >
+                    <div
+                      className={`absolute -right-12 -top-12 w-24 h-24 bg-gradient-to-br ${item.color} rounded-full blur-xl pointer-events-none group-hover:scale-125 transition-transform duration-500`}
+                    />
+
+                    <div className="w-full h-[100px] sm:h-[130px] xl:h-[180px] rounded-xl lg:rounded-2xl overflow-hidden relative border border-white/5 bg-neutral-950 flex items-center justify-center shadow-inner">
+                      <img
+                        src={item.src}
+                        alt={item.title[lang]}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-neutral-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all duration-300 backdrop-blur-[2px]">
+                        <div className="bg-white/10 rounded-full p-2.5 border border-white/20 transform scale-75 group-hover:scale-100 transition-transform duration-300 shadow-lg">
+                          <Eye size={18} className="text-white" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-2 lg:mt-3.5 px-0.5 pb-0.5">
+                      <h4 className="text-[10px] sm:text-xs lg:text-sm font-bold text-neutral-100 group-hover:text-blue-400 transition-colors line-clamp-2 leading-snug">
+                        {item.title[lang]}
+                      </h4>
+                      <p className="text-[8px] sm:text-[10px] lg:text-xs text-neutral-500 font-mono mt-0.5 lg:mt-1">
+                        {item.issuer[lang]}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </SwiperSlide>
+        </Swiper>
+      </div>
+
+      {/* 3D SCULPTED CAMERA MODE DIAL NAVIGATION */}
+      {(() => {
+        const DIAL_STEP_DEG = 34;
+        const dockItems = [
+          {
+            icon: User,
+            label: ui.dock[0],
+            index: 0,
+            color: "text-blue-400",
+            dot: "bg-blue-400 shadow-[0_0_14px_rgba(96,165,250,0.95)]",
+            centerGlow: "from-blue-500/25 via-blue-400/10 to-transparent",
+            activeBox:
+              "bg-blue-500/15 border-blue-400/45 shadow-[0_0_24px_rgba(59,130,246,0.35)]",
+          },
+          {
+            icon: Briefcase,
+            label: ui.dock[1],
+            index: 1,
+            color: "text-indigo-400",
+            dot: "bg-indigo-400 shadow-[0_0_14px_rgba(129,140,248,0.95)]",
+            centerGlow: "from-indigo-500/25 via-indigo-400/10 to-transparent",
+            activeBox:
+              "bg-indigo-500/15 border-indigo-400/45 shadow-[0_0_24px_rgba(99,102,241,0.35)]",
+          },
+          {
+            icon: GraduationCap,
+            label: ui.dock[2],
+            index: 2,
+            color: "text-purple-400",
+            dot: "bg-purple-400 shadow-[0_0_14px_rgba(192,132,252,0.95)]",
+            centerGlow: "from-purple-500/25 via-purple-400/10 to-transparent",
+            activeBox:
+              "bg-purple-500/15 border-purple-400/45 shadow-[0_0_24px_rgba(168,85,247,0.35)]",
+          },
+          {
+            icon: Code2,
+            label: ui.dock[3],
+            index: 3,
+            color: "text-teal-400",
+            dot: "bg-teal-400 shadow-[0_0_14px_rgba(45,212,191,0.95)]",
+            centerGlow: "from-teal-500/25 via-teal-400/10 to-transparent",
+            activeBox:
+              "bg-teal-500/15 border-teal-400/45 shadow-[0_0_24px_rgba(20,184,166,0.35)]",
+          },
+          {
+            icon: Award,
+            label: ui.dock[4],
+            index: 4,
+            color: "text-amber-400",
+            dot: "bg-amber-400 shadow-[0_0_14px_rgba(251,191,36,0.95)]",
+            centerGlow: "from-amber-500/25 via-amber-400/10 to-transparent",
+            activeBox:
+              "bg-amber-500/15 border-amber-400/45 shadow-[0_0_24px_rgba(245,158,11,0.35)]",
+          },
+        ];
+        const currentDock = dockItems[activeSlideIndex] ?? dockItems[0];
+
+        return (
+          <nav
+            aria-label="Slide Navigation"
+            onWheel={(e) => {
+              if (!swiper) return;
+              const now = Date.now();
+              if (now - wheelCooldownRef.current < 260) return;
+              const delta =
+                Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+              if (delta > 15 && activeSlideIndex < dockItems.length - 1) {
+                wheelCooldownRef.current = now;
+                swiper.slideNext();
+              } else if (delta < -15 && activeSlideIndex > 0) {
+                wheelCooldownRef.current = now;
+                swiper.slidePrev();
+              }
+            }}
+            className="fixed bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-40 animate-fade-in-up select-none"
+            style={{ animationDelay: "300ms" }}
+          >
+            <div className="camera-dial-housing relative flex items-center gap-2 sm:gap-2.5 rounded-[2rem] border border-white/15 pl-3 pr-2.5 pt-2 pb-3 backdrop-blur-2xl overflow-hidden">
+              {/* Top metallic bevel reflection */}
+              <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+
+              {/* Left/Main: 3D Cylindrical Wheel Area */}
+              <div className="relative">
+                {/* Top center ambient spotlight aligned with the 3D dial */}
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 w-36 h-14 bg-gradient-to-b ${currentDock.centerGlow} blur-md transition-colors duration-500`}
+                />
+
+                {/* Center camera dial pointer notch */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center"
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${currentDock.dot}`}
+                  />
+                </div>
+
+                {/* 3D Cylindrical Wheel Viewport */}
+                <div className="camera-dial-viewport relative w-[250px] sm:w-[410px] h-[54px] sm:h-[60px] overflow-hidden">
+                  <div
+                    ref={dialWheelRef}
+                    className="camera-dial-wheel absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{
+                      transform: `translateZ(calc(var(--dial-radius) * -1)) rotateY(${
+                        -activeSlideIndex * DIAL_STEP_DEG
+                      }deg)`,
+                    }}
+                  >
+                    {dockItems.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = activeSlideIndex === item.index;
+                      const distance = Math.abs(activeSlideIndex - item.index);
+                      const depthClass =
+                        distance === 0
+                          ? "opacity-100 scale-105"
+                          : distance === 1
+                            ? "opacity-60 hover:opacity-95 scale-95"
+                            : "opacity-25 hover:opacity-60 scale-85";
+
+                      return (
+                        <button
+                          key={item.index}
+                          type="button"
+                          onClick={() => swiper?.slideTo(item.index)}
+                          className={`absolute top-1/2 left-1/2 -ml-[44px] sm:-ml-[54px] -mt-[22px] sm:-mt-[24px] w-[88px] sm:w-[108px] h-[44px] sm:h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 border transition-all duration-300 cursor-pointer ${depthClass} ${
+                            isActive
+                              ? `${item.activeBox} text-white`
+                              : "bg-white/[0.02] border-white/5 text-neutral-400 hover:text-neutral-100"
+                          }`}
+                          style={{
+                            transform: `rotateY(${
+                              item.index * DIAL_STEP_DEG
+                            }deg) translateZ(var(--dial-radius))`,
+                            backfaceVisibility: "hidden",
+                          }}
+                        >
+                          <Icon
+                            className={`w-4 h-4 sm:w-[19px] sm:h-[19px] transition-colors duration-300 ${
+                              isActive
+                                ? `${item.color} drop-shadow-[0_0_8px_currentColor]`
+                                : ""
+                            }`}
+                          />
+                          <span
+                            className={`text-[9px] sm:text-[10px] tracking-wider uppercase font-mono leading-none ${
+                              isActive ? "font-bold text-white" : "font-medium"
+                            }`}
+                          >
+                            {item.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Subtle vertical divider */}
+              <div
+                aria-hidden="true"
+                className="relative z-30 h-9 w-px bg-gradient-to-b from-transparent via-white/20 to-transparent flex-shrink-0"
+              />
+
+              {/* Vertical Language Switch (EN / JP) integrated in navbar */}
+              <div
+                role="group"
+                aria-label="Language Switcher"
+                className="relative z-30 flex flex-col w-9 sm:w-10 h-[48px] sm:h-[52px] rounded-xl bg-white/[0.04] border border-white/10 p-0.5 flex-shrink-0"
+              >
+                {/* Sliding vertical active pill */}
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute left-0.5 right-0.5 top-0.5 h-[calc(50%-2px)] rounded-[10px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    lang === "en"
+                      ? "translate-y-0 bg-blue-600/85 shadow-[0_0_12px_rgba(59,130,246,0.45)]"
+                      : "translate-y-full bg-indigo-600/85 shadow-[0_0_12px_rgba(99,102,241,0.45)]"
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setLang("en")}
+                  className={`relative z-10 flex-1 text-[9px] sm:text-[10px] font-mono font-bold tracking-wider transition-colors cursor-pointer ${
+                    lang === "en" ? "text-white" : "text-neutral-400 hover:text-white"
+                  }`}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang("jp")}
+                  className={`relative z-10 flex-1 text-[9px] sm:text-[10px] font-mono font-bold tracking-wider transition-colors cursor-pointer ${
+                    lang === "jp" ? "text-white" : "text-neutral-400 hover:text-white"
+                  }`}
+                >
+                  JP
+                </button>
+              </div>
+
+              {/* Rotating dial tick ruler along bottom */}
+              <div
+                ref={dialTicksRef}
+                aria-hidden="true"
+                className="camera-dial-ticks pointer-events-none absolute bottom-1 left-6 right-16 h-2 opacity-65 z-10"
+                style={{
+                  backgroundPositionX: `${-(activeSlideIndex * 96)}px`,
+                }}
+              />
+            </div>
+          </nav>
+        );
+      })()}
+
+      {/* SLOW EYELID BLINK TRANSITION OVERLAY */}
+      {showShutterEffect && (
+        <div
+          key={shutterKey}
+          aria-hidden="true"
+          className="fixed inset-0 z-[70] pointer-events-none overflow-hidden"
+        >
+          <div className="animate-blink-top absolute top-0 inset-x-0 h-[52%] bg-black shadow-[0_24px_40px_rgba(0,0,0,0.9)]" />
+          <div className="animate-blink-bottom absolute bottom-0 inset-x-0 h-[52%] bg-black shadow-[0_-24px_40px_rgba(0,0,0,0.9)]" />
+        </div>
+      )}
+
+      {/* FULLSCREEN 3D ROTATING GALLERY LIGHTBOX MODAL */}
+      {selectedGalleryItem && selectedGalleryIndex !== null && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/92 backdrop-blur-xl transition-all duration-300"
+          onClick={() => setSelectedGalleryIndex(null)}
+        >
+          <button
+            className="absolute top-4 lg:top-6 right-4 lg:right-6 z-30 text-neutral-300 hover:text-white bg-white/5 hover:bg-white/15 p-3 lg:p-3.5 rounded-full border border-white/10 transition-colors shadow-2xl active:scale-95 group cursor-pointer"
+            onClick={() => setSelectedGalleryIndex(null)}
+            aria-label="Close Preview"
+          >
+            <X size={20} className="group-hover:scale-105 transition-transform" />
+          </button>
+
+          {/* Prev / Next Carousel Buttons (no blink, smooth 3D rotation) */}
+          {gallery.items.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  gallerySwiper?.slidePrev();
+                }}
+                className="hidden sm:flex items-center justify-center absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 bg-white/5 hover:bg-white/15 text-white p-3.5 rounded-full border border-white/10 backdrop-blur-md transition active:scale-95 cursor-pointer"
+                aria-label="Previous Award"
+              >
+                <ChevronLeft size={26} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  gallerySwiper?.slideNext();
+                }}
+                className="hidden sm:flex items-center justify-center absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 bg-white/5 hover:bg-white/15 text-white p-3.5 rounded-full border border-white/10 backdrop-blur-md transition active:scale-95 cursor-pointer"
+                aria-label="Next Award"
+              >
+                <ChevronRight size={26} />
+              </button>
+            </>
+          )}
+
+          {/* 3D Rotating Coverflow + Parallax + Pinch/Button Zoom Photo Carousel */}
+          <div
+            className="w-full max-w-6xl px-4 sm:px-14 py-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Swiper
+              effect="coverflow"
+              grabCursor
+              centeredSlides
+              slidesPerView="auto"
+              simulateTouch
+              allowTouchMove
+              shortSwipes
+              threshold={5}
+              initialSlide={selectedGalleryIndex}
+              speed={650}
+              parallax
+              keyboard={{ enabled: true }}
+              coverflowEffect={{
+                rotate: 36,
+                stretch: -20,
+                depth: 250,
+                modifier: 1.15,
+                slideShadows: true,
+              }}
+              modules={[EffectCoverflow, Parallax, Keyboard]}
+              onSwiper={(s) => setGallerySwiper(s)}
+              onSlideChange={(s) => {
+                setSelectedGalleryIndex(s.activeIndex);
+                s.allowTouchMove = true;
+              }}
+              className="w-full !overflow-visible py-4"
+            >
+              {gallery.items.map((item, idx) => {
+                const isCurrent = selectedGalleryIndex === idx;
+                const isPortrait = item.orientation === "portrait";
+
+                return (
+                  <SwiperSlide
+                    key={idx}
+                    className={
+                      isPortrait
+                        ? "!w-[72vw] sm:!w-[42vw] lg:!w-[28vw] max-w-[400px]"
+                        : "!w-[84vw] sm:!w-[62vw] lg:!w-[48vw] max-w-[720px]"
+                    }
+                  >
+                    <div className="flex flex-col items-center gap-4">
+                      <ZoomableGalleryFrame
+                        src={item.src}
+                        alt={item.title[lang]}
+                        isPortrait={isPortrait}
+                        isCurrent={isCurrent}
+                        onSelectSlide={() => gallerySwiper?.slideTo(idx)}
+                        onZoomStateChange={(zoomed) => {
+                          if (gallerySwiper) {
+                            gallerySwiper.allowTouchMove = !zoomed;
+                          }
+                        }}
+                      />
+
+                      <div
+                        data-swiper-parallax="-120"
+                        className="text-center space-y-1 px-2"
+                      >
+                        <h3 className="text-sm lg:text-xl font-extrabold text-white tracking-wide font-sans bg-black/55 px-5 py-2 rounded-full border border-white/10 backdrop-blur shadow-md">
+                          {item.title[lang]}
+                        </h3>
+                        <p className="text-[11px] font-mono text-neutral-400">
+                          {item.issuer[lang]}
+                        </p>
+                      </div>
+                    </div>
+                  </SwiperSlide>
+                );
+              })}
+            </Swiper>
+          </div>
+
+          {/* Minimal dot indicator for current award */}
+          <div
+            className="flex items-center gap-2 mt-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {gallery.items.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => gallerySwiper?.slideTo(idx)}
+                aria-label={`Award ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  selectedGalleryIndex === idx
+                    ? "w-7 bg-blue-400 shadow-[0_0_10px_rgba(96,165,250,0.8)]"
+                    : "w-1.5 bg-white/25 hover:bg-white/50"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
 }
