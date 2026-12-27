@@ -74,6 +74,7 @@ export async function savePortfolioToBlob(data: PortfolioData) {
     contentType: "application/json",
     allowOverwrite: true,
     addRandomSuffix: false,
+    cacheControlMaxAge: 0,
   });
 
   return blob;

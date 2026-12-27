@@ -137,12 +137,21 @@ function ImageUploadField({
     <div className="space-y-2">
       <span className={LABEL_CLASS}>{label}</span>
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-neutral-900/60 p-3">
-        <div className="flex-shrink-0 overflow-hidden rounded-xl border border-white/10 bg-neutral-950 flex items-center justify-center">
+        <div
+          className={`flex-shrink-0 overflow-hidden rounded-xl border flex items-center justify-center ${
+            value
+              ? "border-white/10 bg-neutral-950"
+              : "border-dashed border-white/20 bg-neutral-950/80"
+          }`}
+        >
           {value ? (
             <img src={value} alt={label} className={previewClassName} />
           ) : (
-            <div className={`${previewClassName} flex items-center justify-center text-neutral-600`}>
+            <div
+              className={`${previewClassName} flex flex-col items-center justify-center gap-1 text-neutral-500`}
+            >
               <ImageIcon size={20} />
+              <span className="text-[9px] font-mono">No Image</span>
             </div>
           )}
         </div>
@@ -185,11 +194,15 @@ function LocalizedInputs({
   value,
   onChange,
   multiline = false,
+  placeholderEn = "",
+  placeholderJp = "",
 }: {
   label: string;
   value: LocalizedText;
   onChange: (next: LocalizedText) => void;
   multiline?: boolean;
+  placeholderEn?: string;
+  placeholderJp?: string;
 }) {
   return (
     <div className="space-y-2">
@@ -201,6 +214,7 @@ function LocalizedInputs({
             <textarea
               rows={3}
               value={value.en}
+              placeholder={placeholderEn}
               onChange={(e) => onChange({ ...value, en: e.target.value })}
               className={INPUT_CLASS}
             />
@@ -208,6 +222,7 @@ function LocalizedInputs({
             <input
               type="text"
               value={value.en}
+              placeholder={placeholderEn}
               onChange={(e) => onChange({ ...value, en: e.target.value })}
               className={INPUT_CLASS}
             />
@@ -219,6 +234,7 @@ function LocalizedInputs({
             <textarea
               rows={3}
               value={value.jp}
+              placeholder={placeholderJp}
               onChange={(e) => onChange({ ...value, jp: e.target.value })}
               className={INPUT_CLASS}
             />
@@ -226,6 +242,7 @@ function LocalizedInputs({
             <input
               type="text"
               value={value.jp}
+              placeholder={placeholderJp}
               onChange={(e) => onChange({ ...value, jp: e.target.value })}
               className={INPUT_CLASS}
             />
@@ -276,9 +293,63 @@ export default function AdminEditor({
     });
   };
 
+  const validateBeforeSave = (payload: PortfolioData): string[] => {
+    const errors: string[] = [];
+
+    if (!payload.profile.name.en.trim()) errors.push("Profile: Nama (EN) masih kosong.");
+    if (!payload.profile.role.en.trim()) errors.push("Profile: Role (EN) masih kosong.");
+    if (!payload.profile.bio.en.trim()) errors.push("Profile: Bio (EN) masih kosong.");
+    if (!payload.profile.email.trim()) errors.push("Profile: Email masih kosong.");
+    if (!payload.profile.avatar.trim()) errors.push("Profile: Foto profil belum diupload.");
+
+    payload.workHistory.companies.forEach((c, idx) => {
+      if (!c.name.trim()) errors.push(`Work Experience #${idx + 1}: Short Name masih kosong.`);
+      if (!c.fullName.trim()) errors.push(`Work Experience #${idx + 1}: Full Company Name masih kosong.`);
+      if (!c.logo.trim()) errors.push(`Work Experience #${idx + 1}: Logo perusahaan belum diupload.`);
+    });
+
+    payload.certificates.forEach((cert, idx) => {
+      if (!cert.title.en.trim()) errors.push(`Certificate #${idx + 1}: Title (EN) masih kosong.`);
+      if (!cert.issuer.trim()) errors.push(`Certificate #${idx + 1}: Issuer masih kosong.`);
+      if (!cert.date.trim()) errors.push(`Certificate #${idx + 1}: Date masih kosong.`);
+    });
+
+    payload.skills.forEach((skill, idx) => {
+      if (!skill.name.trim()) errors.push(`Skill #${idx + 1}: Nama skill masih kosong.`);
+    });
+
+    payload.languages.forEach((item, idx) => {
+      if (!item.name.en.trim()) errors.push(`Language #${idx + 1}: Nama bahasa (EN) masih kosong.`);
+      if (!item.level.en.trim()) errors.push(`Language #${idx + 1}: Level (EN) masih kosong.`);
+    });
+
+    payload.gallery.items.forEach((item, idx) => {
+      if (!item.src.trim()) errors.push(`Awards Gallery #${idx + 1}: Gambar belum diupload.`);
+      if (!item.title.en.trim()) errors.push(`Awards Gallery #${idx + 1}: Title (EN) masih kosong.`);
+      if (!item.issuer.en.trim()) errors.push(`Awards Gallery #${idx + 1}: Issuer (EN) masih kosong.`);
+    });
+
+    return errors;
+  };
+
   const handleSave = async () => {
     if (activeTab === "json" && jsonError) {
       setStatusMsg({ type: "error", text: "Perbaiki error JSON sebelum menyimpan." });
+      return;
+    }
+
+    const validationErrors = validateBeforeSave(data);
+    if (validationErrors.length > 0) {
+      const preview = validationErrors.slice(0, 3).join(" • ");
+      const extra =
+        validationErrors.length > 3
+          ? ` (+${validationErrors.length - 3} field lainnya)`
+          : "";
+      setStatusMsg({
+        type: "error",
+        text: `Tidak bisa menyimpan, lengkapi dulu: ${preview}${extra}`,
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -812,7 +883,7 @@ export default function AdminEditor({
                             : "bg-neutral-900/60 border-white/10 text-neutral-400 hover:text-white"
                         }`}
                       >
-                        {c.name}
+                        {c.name || `Company #${idx + 1}`}
                       </button>
                     ))}
                   </div>
@@ -821,13 +892,13 @@ export default function AdminEditor({
                     onClick={() => {
                       const newCompany: WorkCompany = {
                         id: `company-${Date.now()}`,
-                        name: "New Company",
-                        fullName: "PT. New Company",
-                        logo: "/profile.jpeg",
-                        badge: { en: "New", jp: "新規" },
-                        role: { en: "Software Engineer", jp: "ソフトウェアエンジニア" },
-                        period: { en: "2025 - Present", jp: "2025 - 現在" },
-                        durationBadge: { en: "Active", jp: "現職" },
+                        name: "",
+                        fullName: "",
+                        logo: "",
+                        badge: { en: "", jp: "" },
+                        role: { en: "", jp: "" },
+                        period: { en: "", jp: "" },
+                        durationBadge: { en: "", jp: "" },
                         accentColor: "emerald",
                         responsibilities: [],
                         projects: [],
@@ -1296,7 +1367,7 @@ export default function AdminEditor({
                         ...p,
                         skills: [
                           ...p.skills,
-                          { name: "New Skill", level: 80, type: "Intermediate" },
+                          { name: "", level: 80, type: "Intermediate" },
                         ],
                       }))
                     }
@@ -1396,8 +1467,8 @@ export default function AdminEditor({
                         languages: [
                           ...p.languages,
                           {
-                            name: { en: "New Language", jp: "新しい言語" },
-                            level: { en: "Basic", jp: "初級" },
+                            name: { en: "", jp: "" },
+                            level: { en: "", jp: "" },
                             color: "blue",
                           },
                         ],
@@ -1496,9 +1567,9 @@ export default function AdminEditor({
                       certificates: [
                         ...p.certificates,
                         {
-                          title: { en: "New Certificate", jp: "新しい資格" },
-                          issuer: "Organization",
-                          date: "01/2026 - Present",
+                          title: { en: "", jp: "" },
+                          issuer: "",
+                          date: "",
                           color: "from-blue-500/20 to-indigo-500/20",
                         },
                       ],
@@ -1600,9 +1671,9 @@ export default function AdminEditor({
                         items: [
                           ...p.gallery.items,
                           {
-                            src: "/Scholarship.jpeg",
-                            title: { en: "New Award", jp: "新しい賞" },
-                            issuer: { en: "Institution", jp: "機関" },
+                            src: "",
+                            title: { en: "", jp: "" },
+                            issuer: { en: "", jp: "" },
                             color: "from-amber-500/20 to-yellow-500/20",
                             orientation: "landscape",
                           },
@@ -1729,6 +1800,8 @@ export default function AdminEditor({
                     <LocalizedInputs
                       label="Title"
                       value={item.title}
+                      placeholderEn="e.g. JLPT N3 Proficiency Certificate"
+                      placeholderJp="例: 日本語能力試験 N3 合格証明書"
                       onChange={(title) =>
                         updateData((p) => ({
                           ...p,
@@ -1744,6 +1817,8 @@ export default function AdminEditor({
                     <LocalizedInputs
                       label="Issuer"
                       value={item.issuer}
+                      placeholderEn="e.g. The Japan Foundation"
+                      placeholderJp="例: 国際交流基金"
                       onChange={(issuer) =>
                         updateData((p) => ({
                           ...p,

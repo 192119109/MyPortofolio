@@ -1683,7 +1683,7 @@ export default function HeroSlider({ data }: { data: PortfolioData }) {
 
           {/* 3D Rotating Coverflow + Parallax + Pinch/Button Zoom Photo Carousel */}
           <div
-            className="w-full max-w-6xl px-4 sm:px-14 py-6"
+            className="w-full max-w-6xl px-4 sm:px-14 pt-6 pb-2"
             onClick={(e) => e.stopPropagation()}
           >
             <Swiper
@@ -1697,7 +1697,6 @@ export default function HeroSlider({ data }: { data: PortfolioData }) {
               threshold={5}
               initialSlide={selectedGalleryIndex}
               speed={650}
-              parallax
               keyboard={{ enabled: true }}
               coverflowEffect={{
                 rotate: 36,
@@ -1706,13 +1705,13 @@ export default function HeroSlider({ data }: { data: PortfolioData }) {
                 modifier: 1.15,
                 slideShadows: true,
               }}
-              modules={[EffectCoverflow, Parallax, Keyboard]}
+              modules={[EffectCoverflow, Keyboard]}
               onSwiper={(s) => setGallerySwiper(s)}
               onSlideChange={(s) => {
                 setSelectedGalleryIndex(s.activeIndex);
                 s.allowTouchMove = true;
               }}
-              className="w-full !overflow-visible py-4"
+              className="w-full !overflow-visible py-3"
             >
               {gallery.items.map((item, idx) => {
                 const isCurrent = selectedGalleryIndex === idx;
@@ -1727,36 +1726,35 @@ export default function HeroSlider({ data }: { data: PortfolioData }) {
                         : "!w-[84vw] sm:!w-[62vw] lg:!w-[48vw] max-w-[720px]"
                     }
                   >
-                    <div className="flex flex-col items-center gap-4">
-                      <ZoomableGalleryFrame
-                        src={item.src}
-                        alt={item.title[lang]}
-                        isPortrait={isPortrait}
-                        isCurrent={isCurrent}
-                        onSelectSlide={() => gallerySwiper?.slideTo(idx)}
-                        onZoomStateChange={(zoomed) => {
-                          if (gallerySwiper) {
-                            gallerySwiper.allowTouchMove = !zoomed;
-                          }
-                        }}
-                      />
-
-                      <div
-                        data-swiper-parallax="-120"
-                        className="text-center space-y-1 px-2"
-                      >
-                        <h3 className="text-sm lg:text-xl font-extrabold text-white tracking-wide font-sans bg-black/55 px-5 py-2 rounded-full border border-white/10 backdrop-blur shadow-md">
-                          {item.title[lang]}
-                        </h3>
-                        <p className="text-[11px] font-mono text-neutral-400">
-                          {item.issuer[lang]}
-                        </p>
-                      </div>
-                    </div>
+                    <ZoomableGalleryFrame
+                      src={item.src}
+                      alt={item.title[lang]}
+                      isPortrait={isPortrait}
+                      isCurrent={isCurrent}
+                      onSelectSlide={() => gallerySwiper?.slideTo(idx)}
+                      onZoomStateChange={(zoomed) => {
+                        if (gallerySwiper) {
+                          gallerySwiper.allowTouchMove = !zoomed;
+                        }
+                      }}
+                    />
                   </SwiperSlide>
                 );
               })}
             </Swiper>
+          </div>
+
+          {/* Centered Title & Issuer outside narrow slide so Portrait titles never clip */}
+          <div
+            className="w-full max-w-2xl px-6 text-center space-y-1.5 mt-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="inline-block max-w-full text-sm sm:text-base lg:text-xl font-extrabold text-white tracking-wide font-sans bg-black/55 px-5 py-2 rounded-2xl sm:rounded-full border border-white/10 backdrop-blur shadow-md leading-snug">
+              {selectedGalleryItem.title[lang]}
+            </h3>
+            <p className="text-[11px] sm:text-xs font-mono text-neutral-400">
+              {selectedGalleryItem.issuer[lang]}
+            </p>
           </div>
 
           {/* Minimal dot indicator for current award */}
