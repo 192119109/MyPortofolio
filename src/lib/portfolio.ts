@@ -1,4 +1,4 @@
-import { head, put } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 import { unstable_cache } from "next/cache";
 import defaultPortfolioData from "@/data/portfolio.json";
 import type { PortfolioData } from "@/types/portfolio";
@@ -20,15 +20,19 @@ async function fetchPortfolioFromBlob(): Promise<{
   }
 
   try {
-    const blob = await head(PORTFOLIO_BLOB_PATH);
-    // Add cache-busting timestamp based on uploadedAt so CDN always serves the latest saved version
-    const version = blob.uploadedAt ? new Date(blob.uploadedAt).getTime() : Date.now();
-    const res = await fetch(`${blob.url}?v=${version}`, { cache: "no-store" });
-    if (!res.ok) {
+    // useCache: false bypasses Vercel Blob CDN cache so overwrites are visible immediately (0s delay)
+    const result = await get(PORTFOLIO_BLOB_PATH, {
+      access: "public",
+      useCache: false,
+    });
+
+    if (!result || result.statusCode !== 200 || !result.stream) {
       return { data: getDefaultPortfolioData(), source: "local" };
     }
-    const parsed = (await res.json()) as PortfolioData;
-    return { data: parsed, source: "blob", blobUrl: blob.url };
+
+    const text = await new Response(result.stream).text();
+    const parsed = JSON.parse(text) as PortfolioData;
+    return { data: parsed, source: "blob", blobUrl: result.blob.url };
   } catch {
     // Blob does not exist yet or network issue -> fall back to bundled default JSON
     return { data: getDefaultPortfolioData(), source: "local" };
@@ -49,8 +53,8 @@ const getCachedPortfolioDataProd = unstable_cache(
 
 /**
  * Reader for public portfolio pages.
- * - In local development: always fetches fresh data from Vercel Blob so edits are visible immediately.
- * - In production: cached for 60s and invalidated immediately on Save via revalidateTag(..., { expire: 0 }).
+ * - In local development: always fetches fresh data from Vercel Blob origin so edits are visible immediately.
+ * - In production: cached in Next.js Data Cache (60s) and invalidated immediately on Save via revalidateTag(..., { expire: 0 }).
  */
 export async function getCachedPortfolioData(): Promise<PortfolioData> {
   if (process.env.NODE_ENV === "development") {
