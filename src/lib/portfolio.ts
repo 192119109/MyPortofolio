@@ -35,12 +35,7 @@ async function fetchPortfolioFromBlob(): Promise<{
   }
 }
 
-/**
- * Cached reader for public portfolio pages.
- * Only re-fetches from Vercel Blob when invalidated via revalidateTag(PORTFOLIO_CACHE_TAG)
- * (or every 1 hour as a safety fallback), keeping Blob operations minimal.
- */
-export const getCachedPortfolioData = unstable_cache(
+const getCachedPortfolioDataProd = unstable_cache(
   async (): Promise<PortfolioData> => {
     const result = await fetchPortfolioFromBlob();
     return result.data;
@@ -48,9 +43,22 @@ export const getCachedPortfolioData = unstable_cache(
   [PORTFOLIO_CACHE_TAG],
   {
     tags: [PORTFOLIO_CACHE_TAG],
-    revalidate: 3600,
+    revalidate: 60,
   }
 );
+
+/**
+ * Reader for public portfolio pages.
+ * - In local development: always fetches fresh data from Vercel Blob so edits are visible immediately.
+ * - In production: cached for 60s and invalidated immediately on Save via revalidateTag(..., { expire: 0 }).
+ */
+export async function getCachedPortfolioData(): Promise<PortfolioData> {
+  if (process.env.NODE_ENV === "development") {
+    const result = await fetchPortfolioFromBlob();
+    return result.data;
+  }
+  return getCachedPortfolioDataProd();
+}
 
 /**
  * Fresh (uncached) reader for the /admin editor so the admin always edits the latest cloud data.

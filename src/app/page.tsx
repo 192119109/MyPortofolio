@@ -1,6 +1,8 @@
 import Hero from "@/components/Hero";
 import { getCachedPortfolioData } from "@/lib/portfolio";
 
+export const revalidate = 60;
+
 export default async function Home() {
   const data = await getCachedPortfolioData();
 
